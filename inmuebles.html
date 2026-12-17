@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inmuebles | Predios Inmobiliarios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <style>
+    :root{
+      --navy:#1E2A5E;--navy2:#152048;--navy3:#0e1735;
+      --gold:#F5B800;--gold2:#D9A300;--green:#4CAF50;
+      --w:#fff;--gray:#6B7280;--light:#F8F9FC;--border:#E5E7EB;
+      --shadow:0 4px 32px rgba(30,42,94,.10);--r:16px;
+      --fd:"Playfair Display",Georgia,serif;--fb:"DM Sans",sans-serif;
+      --tr:all .4s cubic-bezier(.25,.46,.45,.94);
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    html{scroll-behavior:smooth;}
+    body{font-family:var(--fb);color:var(--navy);background:var(--light);overflow-x:hidden;}
+    img{max-width:100%;display:block;}a{text-decoration:none;color:inherit;}ul{list-style:none;}
+    ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:var(--gold);border-radius:3px;}
+    .container{max-width:1280px;margin:0 auto;padding:0 24px;}
+    .btn-p{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--navy);font-family:var(--fb);font-weight:700;font-size:.88rem;padding:12px 24px;border-radius:50px;border:none;cursor:pointer;transition:var(--tr);white-space:nowrap;}
+    .btn-p:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 8px 24px rgba(245,184,0,.4);}
+    .btn-n{display:inline-flex;align-items:center;gap:8px;background:var(--navy);color:#fff;font-family:var(--fb);font-weight:700;font-size:.88rem;padding:12px 24px;border-radius:50px;border:none;cursor:pointer;transition:var(--tr);}
+    .btn-n:hover{background:var(--navy2);transform:translateY(-2px);}
+    .btn-wa{display:inline-flex;align-items:center;gap:8px;background:#25D366;color:#fff;font-family:var(--fb);font-weight:700;font-size:.88rem;padding:12px 22px;border-radius:50px;border:none;cursor:pointer;transition:var(--tr);}
+    .btn-wa:hover{background:#1fb85a;transform:translateY(-2px);}
+    /* NAV */
+    .nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(14,23,53,.97);backdrop-filter:blur(16px);box-shadow:0 2px 24px rgba(10,16,40,.3);}
+    .ni{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;max-width:1280px;margin:0 auto;}
+    .nl-logo-wrap{background:rgba(255,255,255,.98);border-radius:12px;padding:5px 14px;display:flex;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,0.12);}
+    .nl-img{height:58px;width:auto;image-rendering:auto;}
+    .nm{display:flex;align-items:center;gap:24px;}
+    .nm a{color:rgba(255,255,255,.82);font-size:.86rem;font-weight:500;position:relative;transition:color .3s;padding:3px 0;}
+    .nm a::after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transition:transform .3s;transform-origin:left;}
+    .nm a:hover,.nm a.act{color:#fff;} .nm a:hover::after,.nm a.act::after{transform:scaleX(1);}
+    .na{display:flex;gap:10px;align-items:center;}
+    .hb-btn{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;background:none;border:none;}
+    .hb-btn span{display:block;width:24px;height:2px;background:#fff;border-radius:2px;transition:var(--tr);}
+    .mm{display:none;position:fixed;inset:0;z-index:997;background:var(--navy3);flex-direction:column;padding:90px 32px 40px;gap:4px;}
+    .mm.op{display:flex;}
+    .mm a{color:rgba(255,255,255,.85);font-size:1.1rem;font-weight:500;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.08);}
+    .mm .cta-m{color:var(--gold);border:none;font-weight:700;margin-top:14px;}
+    /* HERO */
+    .hero{margin-top:62px;background:linear-gradient(110deg,var(--navy3) 0%,var(--navy) 60%,#1a3575 100%);padding:48px 0 0;position:relative;overflow:hidden;}
+    .hero::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(255,255,255,.018) 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(255,255,255,.018) 60px);}
+    .hero-inner{position:relative;z-index:1;padding-bottom:0;}
+    .hero-top{padding-bottom:32px;}
+    .hero-back{display:inline-flex;align-items:center;gap:7px;color:rgba(255,255,255,.5);font-size:.8rem;font-weight:500;margin-bottom:14px;transition:color .3s;}
+    .hero-back:hover{color:var(--gold);}
+    .hero-title{font-family:var(--fd);font-size:clamp(1.7rem,3.5vw,2.8rem);font-weight:700;color:#fff;margin-bottom:8px;}
+    .hero-title em{color:var(--gold);font-style:normal;}
+    .hero-sub{font-size:.9rem;color:rgba(255,255,255,.6);margin-bottom:28px;}
+    /* TABS */
+    .main-tabs{display:flex;gap:0;position:relative;z-index:2;}
+    .main-tab{padding:14px 28px;font-family:var(--fb);font-weight:700;font-size:.9rem;color:rgba(255,255,255,.6);cursor:pointer;border:none;background:transparent;position:relative;transition:color .3s;display:flex;align-items:center;gap:9px;border-radius:12px 12px 0 0;}
+    .main-tab::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:transparent;transition:background .3s;}
+    .main-tab:hover{color:rgba(255,255,255,.85);}
+    .main-tab.act{color:#fff;}
+    .main-tab[data-tab="venta"].act{background:rgba(30,42,94,.4);}
+    .main-tab[data-tab="venta"].act::after{background:var(--gold);}
+    .main-tab[data-tab="arriendo"].act{background:rgba(5,150,105,.2);}
+    .main-tab[data-tab="arriendo"].act::after{background:#10b981;}
+    .main-tab[data-tab="vacacional"].act{background:rgba(217,119,6,.2);}
+    .main-tab[data-tab="vacacional"].act::after{background:#f59e0b;}
+    .tab-badge{font-size:.68rem;font-weight:700;padding:2px 8px;border-radius:50px;background:rgba(255,255,255,.15);color:#fff;transition:var(--tr);}
+    .main-tab[data-tab="venta"].act .tab-badge{background:var(--gold);color:var(--navy);}
+    .main-tab[data-tab="arriendo"].act .tab-badge{background:#10b981;color:#fff;}
+    .main-tab[data-tab="vacacional"].act .tab-badge{background:#f59e0b;color:#fff;}
+    /* CONTENT */
+    .main-content{background:var(--light);}
+    .tab-panel{display:none;scroll-margin-top:62px;} .tab-panel.act{display:block;}
+    /* FILTER BAR */
+    .filter-bar{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:62px;z-index:100;box-shadow:0 2px 12px rgba(30,42,94,.05);}
+    .filter-inner{display:flex;align-items:center;gap:10px;padding:13px 0;flex-wrap:wrap;}
+    .fsel{padding:8px 32px 8px 12px;background:var(--light);border:1.5px solid var(--border);border-radius:50px;font-family:var(--fb);font-size:.82rem;color:var(--navy);font-weight:500;outline:none;cursor:pointer;transition:var(--tr);appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%231E2A5E' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;}
+    .fsel:focus,.fsel:hover{border-color:var(--gold);}
+    .fsearch{padding:8px 12px 8px 34px;background:var(--light);border:1.5px solid var(--border);border-radius:50px;font-family:var(--fb);font-size:.82rem;color:var(--navy);outline:none;transition:var(--tr);min-width:170px;}
+    .fsearch:focus{border-color:var(--gold);background:#fff;}
+    .fsearch-wrap{position:relative;}
+    .fsearch-wrap svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);pointer-events:none;}
+    .fdiv{width:1px;height:24px;background:var(--border);}
+    .fclear{display:none;align-items:center;gap:5px;font-size:.76rem;font-weight:600;color:var(--gray);cursor:pointer;padding:7px 12px;border-radius:50px;border:1px solid var(--border);background:#fff;transition:var(--tr);}
+    .fclear:hover{color:var(--navy);border-color:var(--navy);}
+    .view-toggle{display:flex;gap:4px;margin-left:auto;}
+    .vt{padding:7px 13px;border-radius:50px;border:1.5px solid var(--border);background:#fff;font-family:var(--fb);font-size:.78rem;font-weight:600;color:var(--gray);cursor:pointer;transition:var(--tr);display:flex;align-items:center;gap:5px;}
+    .vt:hover{border-color:var(--navy);color:var(--navy);}
+    .vt.act{background:var(--navy);color:#fff;border-color:var(--navy);}
+    /* SPLIT LAYOUT */
+    .split-layout{display:grid;grid-template-columns:1fr 420px;gap:0;min-height:calc(100vh - 180px);}
+    .split-layout.map-hidden{grid-template-columns:1fr;}
+    .cards-col{padding:20px 24px;overflow-y:auto;max-height:calc(100vh - 180px);}
+    .map-col{position:sticky;top:116px;height:calc(100vh - 116px);}
+    .map-col.hidden{display:none;}
+    /* RESULTS */
+    .results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:8px;}
+    .res-count{font-size:.83rem;color:var(--gray);}
+    .res-count strong{color:var(--navy);font-weight:700;}
+    /* GRIDS */
+    .cards-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+    .split-layout.map-hidden .cards-grid{grid-template-columns:repeat(3,1fr);}
+    /* CARD */
+    .pcard{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow);transition:var(--tr);border:1px solid var(--border);cursor:pointer;}
+    .pcard:hover{transform:translateY(-4px);box-shadow:0 16px 40px rgba(30,42,94,.14);}
+    .pcard.hl{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 16px 40px rgba(30,42,94,.14);}
+    .pimg{position:relative;aspect-ratio:3/4;overflow:hidden;background:linear-gradient(135deg,#dce4f5,#c5d0e8);}
+    .pimg img{width:100%;height:100%;object-fit:cover;transition:transform .6s;}
+    .pcard:hover .pimg img{transform:scale(1.05);}
+    .pph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;}
+    .pph span{font-size:.7rem;color:#8899bb;font-weight:500;}
+    .pbadge{position:absolute;top:11px;left:11px;font-size:.64rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 11px;border-radius:50px;}
+    .bv{background:var(--navy);color:#fff;}
+    .ba{background:#059669;color:#fff;}
+    .bvac{background:#d97706;color:#fff;}
+    .pfav{position:absolute;top:11px;right:11px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--tr);border:none;}
+    .pfav:hover{transform:scale(1.12);}
+    .pfav.ac svg{fill:#ef4444;stroke:#ef4444;}
+    .pnew-b{position:absolute;bottom:11px;left:11px;background:#10b981;color:#fff;font-size:.6rem;font-weight:700;padding:3px 9px;border-radius:50px;}
+    .pvideo-b{position:absolute;bottom:11px;right:11px;background:rgba(0,0,0,.75);color:#fff;font-size:.6rem;font-weight:700;padding:3px 9px;border-radius:50px;display:flex;align-items:center;gap:3px;}
+    .pbody{padding:16px;}
+    .pprice{font-family:var(--fd);font-size:1.25rem;font-weight:700;color:var(--navy);margin-bottom:2px;}
+    .pprice small{font-size:.7rem;font-weight:400;color:var(--gray);font-family:var(--fb);}
+    .ptit{font-size:.88rem;font-weight:700;color:var(--navy);margin-bottom:4px;line-height:1.3;}
+    .ploc{display:flex;align-items:center;gap:4px;font-size:.75rem;color:var(--gray);margin-bottom:11px;}
+    .pdiv{height:1px;background:var(--border);margin-bottom:10px;}
+    .pfeats{display:flex;gap:11px;flex-wrap:wrap;}
+    .pfeat{display:flex;align-items:center;gap:3px;font-size:.73rem;color:var(--gray);font-weight:500;}
+    .pcta{display:flex;gap:6px;margin-top:12px;}
+    .pcta-main{flex:1;padding:9px;text-align:center;background:var(--navy);border-radius:9px;font-weight:700;font-size:.78rem;color:#fff;transition:var(--tr);cursor:pointer;border:none;font-family:var(--fb);}
+    .pcta-main:hover{background:var(--navy2);}
+    .pcta-wa{width:34px;height:34px;border-radius:9px;background:#25D366;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--tr);}
+    .pcta-wa:hover{background:#1fb85a;}
+    .pcta-map{width:34px;height:34px;border-radius:9px;background:var(--light);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:var(--tr);}
+    .pcta-map:hover{background:var(--navy);border-color:var(--navy);}
+    .pcta-map:hover svg{stroke:#fff;}
+    /* VENTA EXTRA */
+    .venta-extra{margin-top:10px;padding:10px;background:rgba(30,42,94,.04);border-radius:9px;border:1px solid rgba(30,42,94,.08);}
+    .venta-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+    .vi-lbl{font-size:.63rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gray);}
+    .vi-val{font-size:.8rem;font-weight:700;color:var(--navy);}
+    .vi-val.hi{color:var(--gold2);}
+    /* VACACIONAL EXTRA */
+    .vac-extra{margin-top:10px;padding:10px 12px;background:rgba(217,119,6,.06);border-radius:10px;border:1px solid rgba(217,119,6,.15);}
+    .vac-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-bottom:8px;}
+    .vac-item{display:flex;align-items:center;gap:5px;font-size:.73rem;color:#92400e;font-weight:600;}
+    .vac-item .vac-icon{font-size:.85rem;flex-shrink:0;}
+    .vac-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:50px;font-size:.65rem;font-weight:700;}
+    .vac-badge.yes{background:#dcfce7;color:#15803d;}
+    .vac-badge.no{background:#fee2e2;color:#b91c1c;}
+    .vac-prices{display:flex;justify-content:space-between;border-top:1px solid rgba(217,119,6,.15);padding-top:7px;margin-top:2px;}
+    .vac-price-item{text-align:center;}
+    .vac-price-lbl{font-size:.6rem;font-weight:700;text-transform:uppercase;color:#d97706;letter-spacing:.06em;}
+    .vac-price-val{font-size:.82rem;font-weight:700;color:#92400e;}
+    /* EMPTY */
+    .empty{text-align:center;padding:60px 20px;grid-column:1/-1;display:none;}
+    .empty.sh{display:block;}
+    /* MAPA POPUP */
+    .leaflet-popup-content-wrapper{border-radius:12px!important;box-shadow:0 8px 32px rgba(30,42,94,.2)!important;padding:0!important;overflow:hidden;}
+    .leaflet-popup-content{margin:0!important;width:255px!important;}
+    .mpopup{padding:15px;}
+    .mpopup-badge{display:inline-block;font-size:.63rem;font-weight:700;padding:3px 10px;border-radius:50px;margin-bottom:7px;}
+    .mpopup-price{font-family:"Playfair Display",serif;font-size:1.05rem;font-weight:700;color:#1E2A5E;margin-bottom:3px;}
+    .mpopup-title{font-size:.8rem;font-weight:600;color:#1E2A5E;margin-bottom:3px;}
+    .mpopup-loc{font-size:.72rem;color:#6B7280;margin-bottom:9px;}
+    .mpopup-feats{display:flex;gap:8px;font-size:.7rem;color:#6B7280;margin-bottom:11px;}
+    .mpopup-btn{display:block;width:100%;padding:8px;text-align:center;background:#1E2A5E;color:#fff;border-radius:8px;font-size:.78rem;font-weight:700;cursor:pointer;}
+    .custom-marker{background:transparent;border:none;}
+    .marker-pin{width:30px;height:36px;position:relative;}
+    .marker-pin-inner{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.2);}
+    .marker-pin-inner span{transform:rotate(45deg);font-size:.6rem;font-weight:700;white-space:nowrap;}
+    .mv{background:#1E2A5E;}.mv span{color:#F5B800;}
+    .ma{background:#059669;}.ma span{color:#fff;}
+    .mvac{background:#d97706;}.mvac span{color:#fff;}
+    /* MODAL */
+    .modal-ov{display:none;position:fixed;inset:0;z-index:2000;background:rgba(10,16,40,.75);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:16px;}
+    .modal-ov.op{display:flex;}
+    .modal{background:#fff;border-radius:20px;max-width:780px;width:100%;max-height:92vh;overflow-y:auto;position:relative;}
+    .modal-gallery{height:460px;background:#0e1735;display:flex;align-items:center;justify-content:center;border-radius:20px 20px 0 0;overflow:hidden;position:relative;}
+    .modal-close{position:absolute;top:13px;right:13px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.92);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:1;transition:var(--tr);}
+    .modal-close:hover{transform:scale(1.1);}
+    .modal-thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:var(--light);border-bottom:1px solid var(--border);}
+    .modal-thumbs.hidden{display:none;}
+    .modal-thumbs img{width:64px;height:48px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid transparent;flex-shrink:0;transition:border-color .2s;}
+    .modal-thumbs img.act{border-color:var(--gold);}
+    .modal-gallery .gnav{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.85);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1;}
+    .modal-gallery .gnav.prev{left:13px;}
+    .modal-gallery .gnav.next{right:13px;}
+    .modal-body{padding:26px;}
+    .modal-grid{display:grid;grid-template-columns:1fr 290px;gap:24px;}
+    .modal-price{font-family:var(--fd);font-size:1.8rem;font-weight:700;color:var(--navy);margin-bottom:3px;}
+    .modal-title{font-size:1.05rem;font-weight:700;color:var(--navy);margin-bottom:4px;}
+    .modal-loc{display:flex;align-items:center;gap:5px;font-size:.83rem;color:var(--gray);margin-bottom:16px;}
+    .modal-feats-g{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:16px;}
+    .mfeat{text-align:center;padding:11px 7px;background:var(--light);border-radius:11px;}
+    .mfeat-val{font-weight:700;font-size:.9rem;color:var(--navy);}
+    .mfeat-lbl{font-size:.66rem;color:var(--gray);margin-top:2px;}
+    .msec{font-size:.68rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--gold2);margin:16px 0 9px;display:flex;align-items:center;gap:8px;}
+    .msec::after{content:"";flex:1;height:1px;background:var(--border);}
+    .mdesc{font-size:.86rem;color:var(--gray);line-height:1.7;}
+    .mdatos{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+    .mdato{padding:11px 13px;background:var(--light);border-radius:9px;border:1px solid var(--border);}
+    .mdato-l{font-size:.65rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--gray);margin-bottom:2px;}
+    .mdato-v{font-size:.88rem;font-weight:700;color:var(--navy);}
+    .modal-map-d{height:190px;border-radius:13px;overflow:hidden;margin-bottom:14px;background:var(--light);}
+    .modal-cc{background:var(--navy);border-radius:13px;padding:18px;}
+    .modal-cc-t{font-family:var(--fd);font-size:.95rem;font-weight:700;color:#fff;margin-bottom:13px;}
+    .modal-acts{display:flex;flex-direction:column;gap:8px;}
+    .btn-video{display:flex;align-items:center;justify-content:center;gap:7px;padding:11px;background:#fff;color:#111;border-radius:9px;font-size:.82rem;font-weight:700;}
+    .fwa{position:fixed;bottom:24px;right:24px;z-index:999;width:52px;height:52px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(37,211,102,.45);transition:var(--tr);animation:pwa 2.5s ease infinite;}
+    .fwa:hover{transform:scale(1.1);}
+    @keyframes pwa{0%,100%{box-shadow:0 4px 20px rgba(37,211,102,.45);}50%{box-shadow:0 4px 36px rgba(37,211,102,.7);}}
+    .foot{background:var(--navy3);padding:22px 0;text-align:center;}
+    .foot p{font-size:.76rem;color:rgba(255,255,255,.35);}
+    .foot span{color:var(--gold);}
+    @media(max-width:1100px){.split-layout{grid-template-columns:1fr!important;}.map-col{display:none!important;}.cards-col{max-height:none;overflow-y:visible;}.split-layout .cards-grid,.split-layout.map-hidden .cards-grid{grid-template-columns:repeat(2,1fr)!important;}}
+    @media(max-width:768px){
+      .nm,.na .btn-p{display:none;}.hb-btn{display:flex;}
+      /* Cards */
+      .cards-grid,.split-layout.map-hidden .cards-grid{grid-template-columns:1fr!important;}
+      .pimg{aspect-ratio:3/4;height:auto;}
+      .pimg img{width:100%;height:100%;object-fit:cover;}
+      /* Modal */
+      .modal-grid{grid-template-columns:1fr;}
+      .modal-gallery{height:60vh;max-height:520px;}
+      .modal-gallery img{width:100%;height:100%;object-fit:cover;}
+      .modal-body{padding:18px 14px;}
+      .modal-price{font-size:1.35rem;}
+      .modal-feats-g{grid-template-columns:repeat(3,1fr);gap:7px;}
+      .mdatos{grid-template-columns:1fr 1fr;gap:7px;}
+      /* Tabs */
+      .main-tabs{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;}
+      .main-tabs::-webkit-scrollbar{display:none;}
+      .main-tab{padding:10px 16px;font-size:.8rem;white-space:nowrap;flex-shrink:0;}
+      /* Filter */
+      .filter-bar{top:58px;}
+      .filter-inner{gap:7px;padding:10px 0;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;}
+      .filter-inner::-webkit-scrollbar{display:none;}
+      .fsel{flex-shrink:0;font-size:.78rem;padding:7px 28px 7px 10px;}
+      .fsearch-wrap{flex-shrink:0;}
+      .fsearch{min-width:130px;}
+      .fdiv,.view-toggle{display:none;}
+      /* Hero */
+      .hero{margin-top:58px;padding:32px 0 0;}
+      .hero-title{font-size:1.45rem;}
+      .hero-sub{font-size:.82rem;}
+      .hero-cat-grid{grid-template-columns:repeat(3,1fr)!important;gap:10px!important;}
+      /* Cards col */
+      .cards-col{padding:14px 14px;}
+      /* Nav */
+      .ni{padding:10px 14px;}
+      /* Property card body */
+      .pbody{padding:14px;}
+      .pprice{font-size:1.15rem;}
+      .ptit{font-size:.84rem;}
+      .pcta-main{font-size:.76rem;padding:8px;}
+    }
+    @media(max-width:480px){
+      .container{padding:0 10px;}
+      /* Category cards 1 col */
+      .hero-cat-grid{grid-template-columns:1fr!important;gap:8px!important;}
+      .hero{margin-top:52px;padding:24px 0 0;}
+      .hero-title{font-size:1.3rem;}
+      /* Cards */
+      .pimg{aspect-ratio:3/4;height:auto;}
+      .pprice{font-size:1.1rem;}
+      .venta-extra{padding:8px;}
+      .venta-row{grid-template-columns:1fr 1fr;gap:5px;}
+      .vi-lbl{font-size:.58rem;}
+      .vi-val{font-size:.75rem;}
+      /* Modal full screen */
+      .modal-ov{padding:0;align-items:flex-end;}
+      .modal{border-radius:18px 18px 0 0;max-height:92vh;}
+      .modal-gallery{height:60vh;max-height:480px;border-radius:18px 18px 0 0;}
+      .modal-body{padding:14px 12px;}
+      .modal-price{font-size:1.2rem;}
+      .modal-title{font-size:.95rem;}
+      .mfeat{padding:8px 5px;}
+      .mfeat-val{font-size:.82rem;}
+      .modal-map-d{height:150px;}
+      .modal-cc{padding:14px;}
+      .cards-col{padding:10px 8px;}
+      .filter-bar{top:52px;}
+    }
+  </style>
+</head>
+<body>
+<a href="https://wa.me/573008229131?text=Hola,%20me%20interesa%20un%20inmueble" target="_blank" class="fwa">
+  <svg width="25" height="25" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+<nav class="mm" id="mm"><a href="index.html">Inicio</a><a href="inmuebles.html" style="color:var(--gold)">Inmuebles</a><a href="blog.html">Blog</a><a href="index.html#contacto">Contacto</a><a href="publicar.html" class="cta-m">+ Arrendar o vender</a></nav>
+<header class="nav"><div class="ni"><a href="index.html"><div class="nl-logo-wrap"><img src="logo.png" alt="Predios Inmobiliarios" class="nl-img" onerror="this.parentElement.innerHTML='<b style=color:#1E2A5E;font-size:.85rem>Predios Inmobiliarios</b>'"/></div></a><nav class="nm"><a href="index.html">Inicio</a><a href="inmuebles.html" class="act">Inmuebles</a><a href="blog.html">Blog</a><a href="index.html#contacto">Contacto</a></nav><div class="na"><a href="publicar.html" class="btn-p">+ Arrendar o vender</a><button class="hb-btn" id="hbBtn"><span></span><span></span><span></span></button></div></div></header>
+<section class="hero"><div class="container"><div class="hero-inner">
+      <div class="hero-top">
+        <a href="index.html" class="hero-back"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>Inicio</a>
+        <h1 class="hero-title">Catálogo de <em>inmuebles</em></h1>
+        <p class="hero-sub">Girardot · Ricaurte · Flandes · Elige la categoría que necesitas</p>
+        <!-- TARJETAS 3 CATEGORÍAS -->
+        <div class="hero-cat-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:22px;">
+          <div onclick="cambiarTab('venta',true)" style="background:rgba(245,184,0,.1);border:2px solid rgba(245,184,0,.25);border-radius:14px;padding:18px 14px;cursor:pointer;transition:all .3s;text-align:center;" onmouseover="this.style.borderColor='rgba(245,184,0,.7)'" onmouseout="this.style.borderColor='rgba(245,184,0,.25)'">
+            <div style="margin-bottom:8px;line-height:0;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#F5B800" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></div>
+            <div style="font-weight:800;color:#fff;font-size:1rem;margin-bottom:4px;">Venta</div>
+            <div style="font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.4;margin-bottom:10px;">Casas, aptos y lotes en venta</div>
+            <span style="background:var(--gold);color:var(--navy);font-size:.72rem;font-weight:700;padding:3px 12px;border-radius:50px;" id="cnt-venta">0</span>
+          </div>
+          <div onclick="cambiarTab('arriendo',true)" style="background:rgba(5,150,105,.1);border:2px solid rgba(5,150,105,.25);border-radius:14px;padding:18px 14px;cursor:pointer;transition:all .3s;text-align:center;" onmouseover="this.style.borderColor='rgba(5,150,105,.7)'" onmouseout="this.style.borderColor='rgba(5,150,105,.25)'">
+            <div style="margin-bottom:8px;line-height:0;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg></div>
+            <div style="font-weight:800;color:#fff;font-size:1rem;margin-bottom:4px;">Arriendo</div>
+            <div style="font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.4;margin-bottom:10px;">Casas, aptos y locales en arriendo</div>
+            <span style="background:#10b981;color:#fff;font-size:.72rem;font-weight:700;padding:3px 12px;border-radius:50px;" id="cnt-arriendo">0</span>
+          </div>
+          <div onclick="cambiarTab('vacacional',true)" style="background:rgba(217,119,6,.1);border:2px solid rgba(217,119,6,.25);border-radius:14px;padding:18px 14px;cursor:pointer;transition:all .3s;text-align:center;" onmouseover="this.style.borderColor='rgba(217,119,6,.7)'" onmouseout="this.style.borderColor='rgba(217,119,6,.25)'">
+            <div style="margin-bottom:8px;line-height:0;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10.06 10.06 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/></svg></div>
+            <div style="font-weight:800;color:#fff;font-size:1rem;margin-bottom:4px;">Vacacional</div>
+            <div style="font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.4;margin-bottom:10px;">Alquiler por noche o fin de semana</div>
+            <span style="background:#f59e0b;color:#fff;font-size:.72rem;font-weight:700;padding:3px 12px;border-radius:50px;" id="cnt-vacacional">0</span>
+          </div>
+        </div>
+      </div>
+      <!-- TABS DE NAVEGACIÓN -->
+      <div class="main-tabs">
+        <button class="main-tab act" data-tab="venta" onclick="cambiarTab('venta',true)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
+          Venta
+        </button>
+        <button class="main-tab" data-tab="arriendo" onclick="cambiarTab('arriendo',true)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+          Arriendo
+        </button>
+        <button class="main-tab" data-tab="vacacional" onclick="cambiarTab('vacacional',true)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10.06 10.06 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/></svg>
+          Vacacional / Estancias cortas
+        </button>
+      </div>
+    </div></section>
+<div class="main-content">
+  <div class="tab-panel act" id="panel-venta"><div class="filter-bar"><div class="container"><div class="filter-inner"><div class="fsearch-wrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" class="fsearch" id="sv-search" placeholder="Buscar..." oninput="filtrar('venta')"/></div><select class="fsel" id="sv-zona" onchange="filtrar('venta')"><option value="">Municipio</option><option>Girardot</option><option>Ricaurte</option><option>Flandes</option></select><select class="fsel" id="sv-tipo" onchange="filtrar('venta')"><option value="">Tipo</option><option>Casa</option><option>Apartamento</option><option>Local</option><option>Lote</option><option>Finca</option></select><select class="fsel" id="sv-precio" onchange="filtrar('venta')"><option value="">Precio máx.</option><option value="200000000">Hasta $200M</option><option value="400000000">Hasta $400M</option><option value="800000000">Hasta $800M</option></select><button class="fclear" id="fclear-venta" onclick="limpiar('venta')" style="display:none">✕ Limpiar</button><div class="view-toggle"><button class="vt act" id="vt-c-venta" onclick="setView('venta','cards')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Tarjetas</button><button class="vt" id="vt-m-venta" onclick="setView('venta','map')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Mapa</button></div></div></div></div><div class="container"><div class="split-layout map-hidden" id="sl-venta"><div class="cards-col"><div class="results-bar"><p class="res-count">Mostrando <strong id="rc-venta">0</strong> en venta</p></div><div class="cards-grid" id="grid-venta"></div><div class="empty" id="empty-venta"><p style="font-size:2rem;margin-bottom:10px">🏠</p><p style="font-weight:700;color:var(--navy);margin-bottom:6px">Sin resultados</p><p style="color:var(--gray);font-size:.84rem">Prueba otros filtros o <a href="https://wa.me/573008229131" style="color:var(--navy);font-weight:600">contáctanos</a></p></div></div><div class="map-col hidden" id="mapcol-venta"><div id="map-venta" style="width:100%;height:100%"></div></div></div></div></div>
+  <div class="tab-panel" id="panel-arriendo"><div class="filter-bar"><div class="container"><div class="filter-inner"><div class="fsearch-wrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" class="fsearch" id="sa-search" placeholder="Buscar..." oninput="filtrar('arriendo')"/></div><select class="fsel" id="sa-zona" onchange="filtrar('arriendo')"><option value="">Municipio</option><option>Girardot</option><option>Ricaurte</option><option>Flandes</option></select><select class="fsel" id="sa-tipo" onchange="filtrar('arriendo')"><option value="">Tipo</option><option>Casa</option><option>Apartamento</option><option>Local</option><option>Oficina</option></select><select class="fsel" id="sa-hab" onchange="filtrar('arriendo')"><option value="">Habitaciones</option><option value="1">1 hab.</option><option value="2">2 hab.</option><option value="3">3+ hab.</option></select><select class="fsel" id="sa-precio" onchange="filtrar('arriendo')"><option value="">Canon máx.</option><option value="800000">$800K</option><option value="1200000">$1.2M</option><option value="2000000">$2M</option></select><button class="fclear" id="fclear-arriendo" onclick="limpiar('arriendo')" style="display:none">✕ Limpiar</button><div class="view-toggle"><button class="vt act" id="vt-c-arriendo" onclick="setView('arriendo','cards')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Tarjetas</button><button class="vt" id="vt-m-arriendo" onclick="setView('arriendo','map')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Mapa</button></div></div></div></div><div class="container"><div class="split-layout map-hidden" id="sl-arriendo"><div class="cards-col"><div class="results-bar"><p class="res-count">Mostrando <strong id="rc-arriendo">0</strong> en arriendo</p></div><div class="cards-grid" id="grid-arriendo"></div><div class="empty" id="empty-arriendo"><p style="font-size:2rem;margin-bottom:10px">🏠</p><p style="font-weight:700;color:var(--navy);margin-bottom:6px">Sin resultados</p><p style="color:var(--gray);font-size:.84rem">Prueba otros filtros</p></div></div><div class="map-col hidden" id="mapcol-arriendo"><div id="map-arriendo" style="width:100%;height:100%"></div></div></div></div></div>
+  <div class="tab-panel" id="panel-vacacional"><div class="filter-bar"><div class="container"><div class="filter-inner"><div class="fsearch-wrap"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#9CA3AF" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" class="fsearch" id="svac-search" placeholder="Buscar..." oninput="filtrar('vacacional')"/></div><select class="fsel" id="svac-zona" onchange="filtrar('vacacional')"><option value="">Municipio</option><option>Girardot</option><option>Ricaurte</option><option>Flandes</option></select><select class="fsel" id="svac-cap" onchange="filtrar('vacacional')"><option value="">Capacidad</option><option value="4">Hasta 4 pers.</option><option value="8">Hasta 8 pers.</option><option value="20">Hasta 20 pers.</option></select><select class="fsel" id="svac-precio" onchange="filtrar('vacacional')"><option value="">Precio/noche</option><option value="150000">Hasta $150K</option><option value="300000">Hasta $300K</option><option value="600000">Hasta $600K</option></select><button class="fclear" id="fclear-vacacional" onclick="limpiar('vacacional')" style="display:none">✕ Limpiar</button><div class="view-toggle"><button class="vt act" id="vt-c-vacacional" onclick="setView('vacacional','cards')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Tarjetas</button><button class="vt" id="vt-m-vacacional" onclick="setView('vacacional','map')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>Mapa</button></div></div></div></div><div class="container"><div class="split-layout map-hidden" id="sl-vacacional"><div class="cards-col"><div class="results-bar"><p class="res-count">Mostrando <strong id="rc-vacacional">0</strong> vacacionales</p></div><div class="cards-grid" id="grid-vacacional"></div><div class="empty" id="empty-vacacional"><p style="font-size:2rem;margin-bottom:10px">🌴</p><p style="font-weight:700;color:var(--navy);margin-bottom:6px">Sin resultados</p><p style="color:var(--gray);font-size:.84rem">Prueba otros filtros</p></div></div><div class="map-col hidden" id="mapcol-vacacional"><div id="map-vacacional" style="width:100%;height:100%"></div></div></div></div></div>
+</div>
+<div class="modal-ov" id="modalOv" onclick="cerrarModal(event)"><div class="modal" id="modal"><div class="modal-gallery" id="mGallery"><div class="pph"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8899bb" stroke-width="1.2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><button class="modal-close" onclick="document.getElementById('modalOv').classList.remove('op');document.body.style.overflow=''"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div class="modal-thumbs hidden" id="mThumbs"></div><div class="modal-body"><div class="modal-grid" id="mGrid"></div></div></div></div>
+<footer class="foot"><div class="container"><p>© 2025 <span>Predios Inmobiliarios Real Estate</span> · CRA 20 N° 17-51, Girardot · <a href="index.html" style="color:rgba(255,255,255,.4)">Inicio</a></p></div></footer>
+<script>
+// sbClient viene de config.js
+const DATA={venta:[],arriendo:[],vacacional:[]};
+
+function mapRow(r){
+  return {
+    id:r.id,titulo:r.titulo,zona:r.zona,tipo:r.tipo,
+    precio:r.precio,precioFmt:r.precio_fmt,
+    hab:r.hab||0,banos:r.banos||0,area:r.area||0,
+    areaConstruida:r.area_construida||0,areaLote:r.area_lote||0,
+    antiguedad:r.antiguedad,administracion:r.administracion,predial:r.predial,
+    estrato:r.estrato,garaje:r.garaje||0,piso:r.piso,
+    lat:r.lat,lng:r.lng,barrio:r.barrio,municipio:r.municipio,departamento:r.departamento,
+    desc:r.descripcion,tags:r.tags||[],nuevo:r.nuevo,
+    fotos:r.fotos||[],img:(r.fotos&&r.fotos[0])?r.fotos[0]:null,
+    precioPorNoche:r.precio_por_noche,precioFin:r.precio_fin_semana_fmt,
+    capacidad:r.capacidad,camas:r.camas,
+    conjuntoCerrado:r.conjunto_cerrado,aceptaMascotas:r.acepta_mascotas,
+    valorAseo:r.valor_aseo||0,amenidades:r.amenidades||[],
+    parqueadero:r.parqueadero,parqueaderoCubierto:r.parqueadero_cubierto,
+    propiedadHorizontal:r.propiedad_horizontal,canonIncluyeAdmin:r.canon_incluye_admin,
+    videoUrl:r.video_url
+  };
+}
+
+async function cargarDatos(){
+  const {data,error}=await sbClient.from('catalogo_inmuebles').select('*').eq('publicado',true).order('fecha_creacion',{ascending:false});
+  if(error){console.error('Error cargando inmuebles:',error);return;}
+  DATA.venta=[];DATA.arriendo=[];DATA.vacacional=[];
+  (data||[]).forEach(r=>{
+    const m=r.modalidad;
+    if(DATA[m])DATA[m].push(mapRow(r));
+  });
+}
+
+const maps={},markers={},mapInited={};
+const CENTER=[4.3008,-74.7873];
+
+function initMap(tab){
+  if(mapInited[tab])return;
+  const el=document.getElementById("map-"+tab);
+  if(!el)return;
+  const m=L.map("map-"+tab).setView(CENTER,13);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(m);
+  maps[tab]=m;markers[tab]=[];mapInited[tab]=true;
+  agregarMarcadores(tab);
+  setTimeout(()=>m.invalidateSize(),200);
+}
+
+function agregarMarcadores(tab){
+  const m=maps[tab];if(!m)return;
+  markers[tab].forEach(mk=>m.removeLayer(mk));markers[tab]=[];
+  DATA[tab].forEach(p=>{
+    if(!p.lat||!p.lng)return;
+    const cls=tab==="venta"?"mv":tab==="arriendo"?"ma":"mvac";
+    const lbl=tab==="venta"?"V":tab==="arriendo"?"A":"🌴";
+    const bc=tab==="venta"?"bv":tab==="arriendo"?"ba":"bvac";
+    const bl=tab==="venta"?"Venta":tab==="arriendo"?"Arriendo":"Vacacional";
+    const icon=L.divIcon({className:"custom-marker",html:`<div class="marker-pin"><div class="marker-pin-inner ${cls}"><span>${lbl}</span></div></div>`,iconSize:[30,36],iconAnchor:[15,36],popupAnchor:[0,-36]});
+    const mk=L.marker([p.lat,p.lng],{icon}).addTo(m);
+    mk.bindPopup(`<div class="mpopup"><span class="mpopup-badge ${bc}">${bl}</span><div class="mpopup-price">${p.precioFmt}</div><div class="mpopup-title">${p.titulo}</div><div class="mpopup-loc">${p.municipio}</div><div class="mpopup-feats">${p.hab>0?`<span>🛏 ${p.hab}</span>`:""}${p.banos>0?`<span>🚿 ${p.banos}</span>`:""}<span>📐 ${p.area}m²</span></div><div class="mpopup-btn" onclick="abrirModal('${p.id}','${tab}')">Ver detalle</div></div>`,{maxWidth:260});
+    markers[tab].push(mk);
+  });
+  if(markers[tab].length>0){const g=L.featureGroup(markers[tab]);m.fitBounds(g.getBounds().pad(0.15));}
+}
+
+function flyTo(tab,lat,lng){
+  if(!maps[tab]){initMap(tab);setTimeout(()=>flyTo(tab,lat,lng),400);return;}
+  maps[tab].flyTo([lat,lng],16,{duration:1.2});
+  markers[tab].forEach(mk=>{const pos=mk.getLatLng();if(Math.abs(pos.lat-lat)<0.0002&&Math.abs(pos.lng-lng)<0.0002)mk.openPopup();});
+}
+
+function cambiarTab(tab,scroll){
+  document.querySelectorAll(".main-tab").forEach(t=>t.classList.remove("act"));
+  document.querySelector(`.main-tab[data-tab="${tab}"]`).classList.add("act");
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("act"));
+  document.getElementById("panel-"+tab).classList.add("act");
+  setTimeout(()=>{initMap(tab);if(maps[tab])maps[tab].invalidateSize();},100);
+  // Al tocar una pestaña, llevar los filtros + inmuebles a la vista
+  // (en el celular quedaban debajo del fold). No se hace en la carga inicial.
+  // scrollIntoView + scroll-margin-top en CSS compensan el nav fijo (62px).
+  if(scroll){
+    const panel=document.getElementById("panel-"+tab);
+    requestAnimationFrame(()=>panel.scrollIntoView({behavior:"smooth",block:"start"}));
+  }
+}
+
+const viewState={venta:"cards",arriendo:"cards",vacacional:"cards"};
+function setView(tab,view){
+  viewState[tab]=view;
+  const sl=document.getElementById("sl-"+tab);
+  const mc=document.getElementById("mapcol-"+tab);
+  const bc=document.getElementById("vt-c-"+tab);
+  const bm=document.getElementById("vt-m-"+tab);
+  if(view==="map"){sl.classList.remove("map-hidden");mc.classList.remove("hidden");bc.classList.remove("act");bm.classList.add("act");setTimeout(()=>{initMap(tab);if(maps[tab])maps[tab].invalidateSize();},150);}
+  else{sl.classList.add("map-hidden");mc.classList.add("hidden");bm.classList.remove("act");bc.classList.add("act");}
+}
+
+function renderCards(tab,items){
+  const grid=document.getElementById("grid-"+tab);
+  const empty=document.getElementById("empty-"+tab);
+  document.getElementById("rc-"+tab).textContent=items.length;
+  document.getElementById("cnt-"+tab).textContent=items.length;
+  if(items.length===0){grid.innerHTML="";empty.classList.add("sh");return;}
+  empty.classList.remove("sh");
+  grid.innerHTML=items.map(p=>renderCard(p,tab)).join("");
+}
+
+// Si una foto no carga (p.ej. HEIC del iPhone) mostramos el placeholder.
+function fotoRota(img){
+  img.onerror=null;
+  img.outerHTML='<div class="pph"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8899bb" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Foto próximamente</span></div>';
+}
+
+function renderCard(p,tab){
+  const bc=tab==="venta"?"bv":tab==="arriendo"?"ba":"bvac";
+  const bl=tab==="venta"?"Venta":tab==="arriendo"?"Arriendo":"Vacacional";
+  const waMsg=encodeURIComponent(`Hola, me interesa: ${p.titulo} (${p.precioFmt})`);
+  let extra="";
+  if(tab==="venta"){extra=`<div class="venta-extra"><div class="venta-row"><div><span class="vi-lbl">Construida</span><span class="vi-val">${p.areaConstruida}m²</span></div><div><span class="vi-lbl">Lote</span><span class="vi-val">${p.areaLote>0?p.areaLote+"m²":"N/A"}</span></div><div><span class="vi-lbl">Admón.</span><span class="vi-val hi">${p.administracion}</span></div><div><span class="vi-lbl">Predial</span><span class="vi-val">${p.predial}</span></div><div><span class="vi-lbl">Antigüedad</span><span class="vi-val">${p.antiguedad}</span></div><div><span class="vi-lbl">Estrato</span><span class="vi-val">${p.estrato}</span></div></div></div>`;}
+  if(tab==="vacacional"){
+    const aseoFmt="$"+p.valorAseo.toLocaleString('es-CO');
+    extra=`<div class="vac-extra">
+      <div class="vac-grid">
+        <div class="vac-item"><span class="vac-icon">🛏</span> ${p.camas} camas</div>
+        <div class="vac-item"><span class="vac-icon">👥</span> ${p.capacidad} pers. máx.</div>
+        <div class="vac-item"><span class="vac-icon">🏘️</span> Conj. cerrado: <span class="vac-badge ${p.conjuntoCerrado?'yes':'no'}">${p.conjuntoCerrado?'Sí':'No'}</span></div>
+        <div class="vac-item"><span class="vac-icon">🐾</span> Mascotas: <span class="vac-badge ${p.aceptaMascotas?'yes':'no'}">${p.aceptaMascotas?'Sí':'No'}</span></div>
+      </div>
+      <div class="vac-prices">
+        <div class="vac-price-item"><div class="vac-price-lbl">Por noche</div><div class="vac-price-val">${p.precioFmt}</div></div>
+        <div class="vac-price-item"><div class="vac-price-lbl">Fin de semana</div><div class="vac-price-val">${p.precioFin}</div></div>
+        <div class="vac-price-item"><div class="vac-price-lbl">Aseo</div><div class="vac-price-val">${aseoFmt}</div></div>
+      </div>
+    </div>`;
+  }
+  const mapBtn=p.lat?`<button class="pcta-map" onclick="event.stopPropagation();flyTo('${tab}',${p.lat},${p.lng});setView('${tab}','map')" title="Ver en mapa"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></button>`:"";
+  const precioLabel=tab==="vacacional"?`${p.precioFmt} <small>/noche</small>`:p.precioFmt;
+  const imgHtml=p.img?`<img src="${p.img}" alt="${p.titulo}" loading="lazy" onerror="fotoRota(this)"/>`:`<div class="pph"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8899bb" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Foto próximamente</span></div>`;
+  return `<article class="pcard" id="card-${p.id}" onclick="abrirModal('${p.id}','${tab}')"><div class="pimg">${imgHtml}<span class="pbadge ${bc}">${bl}</span>${p.nuevo?"<span class='pnew-b'>Nuevo</span>":""}${p.videoUrl?"<span class='pvideo-b'>▶ Video</span>":""}<button class="pfav" onclick="event.stopPropagation();tfav(this)"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg></button></div><div class="pbody"><div class="pprice">${precioLabel}</div><h3 class="ptit">${p.titulo}</h3><div class="ploc"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${p.barrio}, ${p.zona}</div><div class="pdiv"></div><div class="pfeats">${p.hab>0?`<div class="pfeat"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4v16M2 8h18a2 2 0 010 4H2"/></svg>${p.hab} hab.</div>`:""} ${p.banos>0?`<div class="pfeat"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h16M4 6h16M4 18h16"/></svg>${p.banos} baños</div>`:""}<div class="pfeat"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>${p.area}m²</div></div>${extra}<div class="pcta" onclick="event.stopPropagation()"><button class="pcta-main" onclick="abrirModal('${p.id}','${tab}')">Ver detalle</button><a href="https://wa.me/573008229131?text=${waMsg}" target="_blank" class="pcta-wa"><svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>${mapBtn}</div></div></article>`;
+}
+
+function filtrar(tab){
+  let items=[...DATA[tab]],hay=0;
+  if(tab==="venta"){const zo=document.getElementById("sv-zona").value,ti=document.getElementById("sv-tipo").value,pr=document.getElementById("sv-precio").value,bu=document.getElementById("sv-search").value.toLowerCase();if(zo){items=items.filter(p=>p.zona===zo);hay++;}if(ti){items=items.filter(p=>p.tipo===ti);hay++;}if(pr){items=items.filter(p=>p.precio<=parseFloat(pr));hay++;}if(bu){items=items.filter(p=>(p.titulo+p.barrio+p.municipio).toLowerCase().includes(bu));hay++;}}
+  else if(tab==="arriendo"){const zo=document.getElementById("sa-zona").value,ti=document.getElementById("sa-tipo").value,ha=document.getElementById("sa-hab").value,pr=document.getElementById("sa-precio").value,bu=document.getElementById("sa-search").value.toLowerCase();if(zo){items=items.filter(p=>p.zona===zo);hay++;}if(ti){items=items.filter(p=>p.tipo===ti);hay++;}if(ha){const h=parseInt(ha);items=items.filter(p=>h>=3?p.hab>=3:p.hab===h);hay++;}if(pr){items=items.filter(p=>p.precio<=parseFloat(pr));hay++;}if(bu){items=items.filter(p=>(p.titulo+p.barrio+p.municipio).toLowerCase().includes(bu));hay++;}}
+  else{const zo=document.getElementById("svac-zona").value,ca=document.getElementById("svac-cap").value,pr=document.getElementById("svac-precio").value,bu=document.getElementById("svac-search").value.toLowerCase();if(zo){items=items.filter(p=>p.zona===zo);hay++;}if(ca){items=items.filter(p=>p.capacidad<=parseInt(ca));hay++;}if(pr){items=items.filter(p=>p.precioPorNoche<=parseFloat(pr));hay++;}if(bu){items=items.filter(p=>(p.titulo+p.barrio+p.municipio).toLowerCase().includes(bu));hay++;}}
+  renderCards(tab,items);
+  document.getElementById("fclear-"+tab).style.display=hay?"flex":"none";
+}
+
+function limpiar(tab){
+  const pre=tab==="venta"?"sv":tab==="arriendo"?"sa":"svac";
+  document.querySelectorAll(`[id^="${pre}-"]`).forEach(el=>{el.value="";});
+  document.getElementById("fclear-"+tab).style.display="none";
+  filtrar(tab);
+}
+
+let modalMap=null;
+function abrirModal(id,tab){
+  const p=DATA[tab].find(x=>x.id===id);if(!p)return;
+  const ov=document.getElementById("modalOv");
+  const gallery=document.getElementById("mGallery");
+  const closeBtnHtml=`<button class="modal-close" onclick="document.getElementById('modalOv').classList.remove('op');document.body.style.overflow=''"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+  const fotos=(p.fotos&&p.fotos.length)?p.fotos:(p.img?[p.img]:[]);
+  if(fotos.length){
+    gallery.innerHTML=`${fotos.length>1?'<button class="gnav prev" onclick="cambiarFoto(-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg></button><button class="gnav next" onclick="cambiarFoto(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg></button>':''}<img id="mGalleryImg" src="${fotos[0]}" alt="${p.titulo}" style="width:100%;height:100%;object-fit:contain;"/>${closeBtnHtml}`;
+  }else{
+    gallery.innerHTML=`<div class="pph"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#8899bb" stroke-width="1.2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>${closeBtnHtml}`;
+  }
+  const thumbs=document.getElementById("mThumbs");
+  if(fotos.length>1){
+    thumbs.classList.remove("hidden");
+    thumbs.innerHTML=fotos.map((f,i)=>`<img src="${f}" class="${i===0?'act':''}" data-i="${i}" onclick="mostrarFoto(${i})"/>`).join("");
+  }else{
+    thumbs.classList.add("hidden");thumbs.innerHTML="";
+  }
+  window._mFotos=fotos;window._mFotoIdx=0;
+  const grid=document.getElementById("mGrid");
+  const bc=tab==="venta"?"bv":tab==="arriendo"?"ba":"bvac";
+  const bl=tab==="venta"?"Venta":tab==="arriendo"?"Arriendo":"Vacacional";
+  const waMsg=encodeURIComponent(`Hola, me interesa: ${p.titulo} (${p.precioFmt})`);
+  let dExtra="";
+  if(tab==="venta"){dExtra=`<div class="msec">Información del inmueble</div><div class="mdatos"><div class="mdato"><div class="mdato-l">Área construida</div><div class="mdato-v">${p.areaConstruida} m²</div></div><div class="mdato"><div class="mdato-l">Área del lote</div><div class="mdato-v">${p.areaLote>0?p.areaLote+" m²":"N/A"}</div></div><div class="mdato"><div class="mdato-l">Administración</div><div class="mdato-v" style="color:var(--gold2)">${p.administracion}</div></div><div class="mdato"><div class="mdato-l">Predial anual</div><div class="mdato-v">${p.predial}</div></div><div class="mdato"><div class="mdato-l">Antigüedad</div><div class="mdato-v">${p.antiguedad}</div></div><div class="mdato"><div class="mdato-l">Estrato</div><div class="mdato-v">${p.estrato}</div></div>${p.parqueadero?`<div class="mdato"><div class="mdato-l">Parqueadero</div><div class="mdato-v">${p.parqueaderoCubierto?'Cubierto':'Descubierto'}</div></div>`:""}</div>`;}
+  if(tab==="arriendo"){dExtra=`<div class="msec">Información del inmueble</div><div class="mdatos">${p.estrato?`<div class="mdato"><div class="mdato-l">Estrato</div><div class="mdato-v">${p.estrato}</div></div>`:""}${p.piso?`<div class="mdato"><div class="mdato-l">Piso</div><div class="mdato-v">${p.piso}</div></div>`:""}<div class="mdato"><div class="mdato-l">Propiedad horizontal</div><div class="mdato-v">${p.propiedadHorizontal?'Sí':'No'}</div></div><div class="mdato"><div class="mdato-l">Canon incluye admón.</div><div class="mdato-v" style="color:var(--gold2)">${p.canonIncluyeAdmin?'Sí':'No'}</div></div>${p.parqueadero?`<div class="mdato"><div class="mdato-l">Parqueadero</div><div class="mdato-v">${p.parqueaderoCubierto?'Cubierto':'Descubierto'}</div></div>`:""}</div>`;}
+  if(tab==="vacacional"){
+    const aseoFmt="$"+p.valorAseo.toLocaleString('es-CO');
+    dExtra=`
+      <div class="msec">Precios y tarifas</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:14px">
+        <div style="background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.18);border-radius:10px;padding:11px;text-align:center">
+          <div style="font-size:.6rem;font-weight:700;color:#d97706;text-transform:uppercase;margin-bottom:4px">Por noche</div>
+          <div style="font-family:var(--fd);font-size:1.05rem;font-weight:700;color:#92400e">${p.precioFmt}</div>
+        </div>
+        <div style="background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.18);border-radius:10px;padding:11px;text-align:center">
+          <div style="font-size:.6rem;font-weight:700;color:#d97706;text-transform:uppercase;margin-bottom:4px">Fin de semana</div>
+          <div style="font-family:var(--fd);font-size:1.05rem;font-weight:700;color:#92400e">${p.precioFin}</div>
+        </div>
+        <div style="background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.18);border-radius:10px;padding:11px;text-align:center">
+          <div style="font-size:.6rem;font-weight:700;color:#d97706;text-transform:uppercase;margin-bottom:4px">Valor aseo</div>
+          <div style="font-family:var(--fd);font-size:1.05rem;font-weight:700;color:#92400e">${aseoFmt}</div>
+        </div>
+      </div>
+      <div class="msec">Detalles del alojamiento</div>
+      <div class="mdatos" style="margin-bottom:14px">
+        <div class="mdato"><div class="mdato-l">🛏 Número de camas</div><div class="mdato-v">${p.camas} camas</div></div>
+        <div class="mdato"><div class="mdato-l">👥 Capacidad máxima</div><div class="mdato-v">${p.capacidad} personas</div></div>
+        <div class="mdato"><div class="mdato-l">🏘️ Conjunto cerrado</div><div class="mdato-v" style="color:${p.conjuntoCerrado?'#15803d':'#b91c1c'}">${p.conjuntoCerrado?'✓ Sí':'✗ No'}</div></div>
+        <div class="mdato"><div class="mdato-l">🐾 Acepta mascotas</div><div class="mdato-v" style="color:${p.aceptaMascotas?'#15803d':'#b91c1c'}">${p.aceptaMascotas?'✓ Sí':'✗ No'}</div></div>
+        ${p.parqueadero?`<div class="mdato"><div class="mdato-l">🚗 Parqueadero</div><div class="mdato-v">${p.parqueaderoCubierto?'Cubierto':'Descubierto'}</div></div>`:""}
+      </div>
+      ${p.amenidades?`<div class="msec">Amenidades</div><div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px">${p.amenidades.map(a=>`<span style="background:rgba(217,119,6,.1);border:1px solid rgba(217,119,6,.2);padding:4px 11px;border-radius:50px;font-size:.75rem;color:#92400e;font-weight:600">${a}</span>`).join("")}</div>`:''}
+    `;
+  }
+  const modalPrecio=tab==="vacacional"?`${p.precioFmt} <small style="font-size:.75rem;font-weight:400;color:#d97706;font-family:var(--fb)">/noche</small>`:p.precioFmt;
+  grid.innerHTML=`<div><div style="display:flex;gap:7px;margin-bottom:11px"><span class="pbadge ${bc}">${bl}</span><span style="background:var(--light);border:1px solid var(--border);padding:3px 11px;border-radius:50px;font-size:.66rem;font-weight:700;color:var(--gray)">${p.tipo}</span>${p.nuevo?`<span style="background:#10b981;color:#fff;padding:3px 11px;border-radius:50px;font-size:.66rem;font-weight:700">Nuevo</span>`:""}</div><div class="modal-price">${modalPrecio}</div><h2 class="modal-title">${p.titulo}</h2><div class="modal-loc"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>${p.barrio} · ${p.municipio}</div><div class="modal-feats-g">${p.hab>0?`<div class="mfeat"><div class="mfeat-val">${p.hab}</div><div class="mfeat-lbl">Habitaciones</div></div>`:""} ${p.banos>0?`<div class="mfeat"><div class="mfeat-val">${p.banos}</div><div class="mfeat-lbl">Baños</div></div>`:""}<div class="mfeat"><div class="mfeat-val">${p.area}m²</div><div class="mfeat-lbl">Área</div></div></div>${dExtra}<div class="msec">Descripción</div><p class="mdesc">${p.desc}</p>${p.tags?`<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:11px">${p.tags.map(t=>`<span style="background:var(--light);border:1px solid var(--border);padding:3px 10px;border-radius:50px;font-size:.7rem;font-weight:600;color:var(--gray)">${t}</span>`).join("")}</div>`:""}</div><div><div class="modal-map-d" id="modal-map-inner"></div><div class="modal-cc"><div class="modal-cc-t">¿Te interesa?</div><div class="modal-acts"><a href="https://wa.me/573008229131?text=${waMsg}" target="_blank" class="btn-wa" style="justify-content:center"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>WhatsApp</a>${p.videoUrl?`<a href="${p.videoUrl}" target="_blank" class="btn-video"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>Ver video</a>`:''}<a href="tel:+573008229131" class="btn-n" style="justify-content:center"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07"/></svg>+57 300 822 9131</a><a href="https://www.google.com/maps?q=${p.lat},${p.lng}" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:9px;font-size:.8rem;font-weight:600;color:#fff">🗺️ Cómo llegar (Google Maps)</a><a href="https://www.waze.com/ul?ll=${p.lat},${p.lng}&navigate=yes" target="_blank" style="display:flex;align-items:center;justify-content:center;gap:7px;padding:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);border-radius:9px;font-size:.8rem;font-weight:600;color:#fff">🚗 Cómo llegar (Waze)</a></div></div></div>`;
+  ov.classList.add("op");document.body.style.overflow="hidden";
+  if(!p.lat||!p.lng){
+    const mapEl=document.getElementById("modal-map-inner");
+    if(mapEl)mapEl.style.display="none";
+    return;
+  }
+  setTimeout(()=>{
+    if(modalMap){modalMap.remove();modalMap=null;}
+    modalMap=L.map("modal-map-inner").setView([p.lat,p.lng],15);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap",maxZoom:19}).addTo(modalMap);
+    const cls2=tab==="venta"?"mv":tab==="arriendo"?"ma":"mvac";
+    const lbl2=tab==="venta"?"V":tab==="arriendo"?"A":"🌴";
+    const icon=L.divIcon({className:"custom-marker",html:`<div class="marker-pin"><div class="marker-pin-inner ${cls2}"><span>${lbl2}</span></div></div>`,iconSize:[30,36],iconAnchor:[15,36]});
+    L.marker([p.lat,p.lng],{icon}).addTo(modalMap).bindPopup(p.titulo).openPopup();
+    modalMap.invalidateSize();
+  },200);
+}
+
+function mostrarFoto(i){
+  const fotos=window._mFotos||[];
+  if(!fotos.length)return;
+  window._mFotoIdx=i;
+  document.getElementById("mGalleryImg").src=fotos[i];
+  document.querySelectorAll("#mThumbs img").forEach(im=>im.classList.toggle("act",+im.dataset.i===i));
+}
+function cambiarFoto(dir){
+  const fotos=window._mFotos||[];
+  if(!fotos.length)return;
+  let i=(window._mFotoIdx+dir+fotos.length)%fotos.length;
+  mostrarFoto(i);
+}
+
+function cerrarModal(e){
+  if(e.target===document.getElementById("modalOv")){document.getElementById("modalOv").classList.remove("op");document.body.style.overflow="";if(modalMap){modalMap.remove();modalMap=null;}}
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){document.getElementById("modalOv").classList.remove("op");document.body.style.overflow="";if(modalMap){modalMap.remove();modalMap=null;}}});
+
+function tfav(b){b.classList.toggle("ac");const s=b.querySelector("svg");s.setAttribute("fill",b.classList.contains("ac")?"#ef4444":"none");s.setAttribute("stroke",b.classList.contains("ac")?"#ef4444":"#94a3b8");}
+
+const hbBtn=document.getElementById("hbBtn"),mob2=document.getElementById("mm");
+hbBtn.addEventListener("click",()=>{mob2.classList.toggle("op");const s=hbBtn.querySelectorAll("span");if(mob2.classList.contains("op")){s[0].style.transform="rotate(45deg) translate(5px,5px)";s[1].style.opacity="0";s[2].style.transform="rotate(-45deg) translate(5px,-5px)";}else{s.forEach(x=>{x.style.transform="";x.style.opacity="";})}});
+mob2.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>{mob2.classList.remove("op");hbBtn.querySelectorAll("span").forEach(x=>{x.style.transform="";x.style.opacity="";})}));
+
+// Normaliza los valores del buscador de la home a las opciones del catálogo
+const TIPO_MAP={"Local comercial":"Local"};
+function setSelectSiExiste(id,val){
+  const el=document.getElementById(id);
+  if(!el||!val)return false;
+  const ok=[...el.options].some(o=>o.value===val||o.text===val);
+  if(ok){el.value=val;return true;}
+  return false;
+}
+function aplicarFiltrosURL(tab,p){
+  const pre=tab==="venta"?"sv":tab==="arriendo"?"sa":"svac";
+  let aplicado=false;
+  const zona=p.get("zona");
+  if(zona)aplicado=setSelectSiExiste(pre+"-zona",zona)||aplicado;
+  const tipoRaw=p.get("tipo");
+  if(tipoRaw&&tab!=="vacacional"){
+    const tipo=TIPO_MAP[tipoRaw]||tipoRaw;
+    aplicado=setSelectSiExiste(pre+"-tipo",tipo)||aplicado;
+  }
+  if(aplicado)filtrar(tab);
+}
+
+window.addEventListener("DOMContentLoaded",async()=>{
+  await cargarDatos();
+  const p=new URLSearchParams(location.search);
+  const tab=p.get("tab")||"venta";
+  ["venta","arriendo","vacacional"].forEach(t=>renderCards(t,DATA[t]));
+  cambiarTab(tab);
+  aplicarFiltrosURL(tab,p);
+  setTimeout(()=>initMap(tab),300);
+  const detId=p.get("id");
+  if(detId){
+    let dtab=tab;
+    if(!DATA[dtab].some(x=>String(x.id)===String(detId))){
+      dtab=["venta","arriendo","vacacional"].find(t=>DATA[t].some(x=>String(x.id)===String(detId)))||dtab;
+    }
+    if(DATA[dtab].some(x=>String(x.id)===String(detId))){
+      cambiarTab(dtab);
+      setTimeout(()=>abrirModal(String(detId),dtab),350);
+    }
+  }
+});
+</script>
+</body>
+</html>

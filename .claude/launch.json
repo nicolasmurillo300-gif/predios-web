@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["serve", "-l", "3456", "C:\\Users\\nicol\\OneDrive\\Escritorio\\PROYECTO PAGINA WEB PREDIOS"],
+      "port": 3456
+    }
+  ]
+}

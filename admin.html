@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<meta name="robots" content="noindex, nofollow"/>
+<title>Panel de administración · Predios Inmobiliarios</title>
+<link rel="icon" href="logo.png"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="config.js"></script>
+<script src="main.js"></script>
+<style>
+body{background:var(--light);min-height:100vh;}
+.adm-wrap{max-width:1100px;margin:0 auto;padding:24px;}
+.adm-top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;border-bottom:1px solid var(--border);margin-bottom:24px;flex-wrap:wrap;}
+.adm-top h1{font-family:var(--fd);font-size:1.5rem;color:var(--navy);}
+.adm-top .sub{font-size:.8rem;color:var(--gray);}
+
+/* Login */
+.login-box{max-width:420px;margin:80px auto;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:36px;text-align:center;}
+.login-box h2{font-family:var(--fd);color:var(--navy);font-size:1.4rem;margin-bottom:8px;}
+.login-box p{color:var(--gray);font-size:.88rem;margin-bottom:20px;line-height:1.5;}
+.login-box input{width:100%;padding:13px 16px;border:1px solid var(--border);border-radius:10px;font-family:var(--fb);font-size:.92rem;margin-bottom:12px;}
+.login-box input:focus{outline:none;border-color:var(--gold);}
+.msg{font-size:.82rem;border-radius:10px;padding:10px 14px;margin-top:14px;display:none;}
+.msg.ok{display:block;background:rgba(76,175,80,.1);color:#2e7d32;}
+.msg.err{display:block;background:rgba(239,68,68,.1);color:#b91c1c;}
+
+/* Panel */
+#panel{display:none;}
+.toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px;flex-wrap:wrap;}
+.tabs-mod{display:flex;gap:8px;flex-wrap:wrap;}
+.tab-mod{background:#fff;border:1px solid var(--border);border-radius:50px;padding:9px 18px;font-size:.82rem;font-weight:600;cursor:pointer;color:var(--navy);}
+.tab-mod.act{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+.grid-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;}
+.item-card{background:#fff;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;}
+.item-card .thumb{aspect-ratio:3/4;background:var(--light);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.item-card .thumb img{width:100%;height:100%;object-fit:cover;}
+.item-card .body{padding:12px 14px;flex:1;display:flex;flex-direction:column;gap:6px;}
+.item-card .ptit{font-weight:700;font-size:.92rem;color:var(--navy);}
+.item-card .pmeta{font-size:.76rem;color:var(--gray);}
+.badges{display:flex;gap:6px;flex-wrap:wrap;}
+.bdg{font-size:.65rem;font-weight:700;padding:3px 9px;border-radius:50px;text-transform:uppercase;}
+.bdg.bv{background:rgba(30,42,94,.1);color:var(--navy);}
+.bdg.ba{background:rgba(76,175,80,.12);color:#2e7d32;}
+.bdg.bvac{background:rgba(217,119,6,.12);color:#92400e;}
+.bdg.bno{background:rgba(239,68,68,.1);color:#b91c1c;}
+.bdg.bnew{background:rgba(245,184,0,.18);color:#92400e;}
+.item-acts{display:flex;gap:8px;margin-top:auto;}
+.item-acts button{flex:1;padding:8px;border-radius:8px;border:none;font-size:.78rem;font-weight:700;cursor:pointer;}
+.btn-edit{background:var(--navy);color:#fff;}
+.btn-del{background:rgba(239,68,68,.1);color:#b91c1c;}
+.btn-pub{background:rgba(76,175,80,.12);color:#2e7d32;}
+
+.btn-new{background:var(--gold);color:var(--navy);border:none;border-radius:50px;padding:12px 22px;font-weight:700;font-size:.88rem;cursor:pointer;}
+.btn-logout{background:none;border:1px solid var(--border);border-radius:50px;padding:9px 18px;font-size:.8rem;font-weight:600;cursor:pointer;color:var(--navy);}
+
+/* Modal form */
+.ov{position:fixed;inset:0;background:rgba(14,23,53,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:16px;}
+.ov.op{display:flex;}
+.modal{background:#fff;border-radius:16px;max-width:760px;width:100%;max-height:90vh;overflow:auto;padding:28px;}
+.modal h2{font-family:var(--fd);color:var(--navy);font-size:1.3rem;margin-bottom:16px;}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.frow.f1{grid-template-columns:1fr;}
+.frow.f3{grid-template-columns:1fr 1fr 1fr;}
+.fgroup label{display:block;font-size:.76rem;font-weight:700;color:var(--navy);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;}
+.fgroup input,.fgroup select,.fgroup textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-family:var(--fb);font-size:.88rem;}
+.fgroup input:focus,.fgroup select:focus,.fgroup textarea:focus{outline:none;border-color:var(--gold);}
+.fgroup textarea{resize:vertical;min-height:70px;}
+.peso-wrap{position:relative;}
+.peso-wrap>span{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--gold2);font-size:.92rem;pointer-events:none;}
+.peso-wrap input{padding-left:26px!important;}
+.checks{display:flex;gap:18px;align-items:center;}
+.checks label{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;color:var(--navy);}
+.sec-title{font-size:.75rem;font-weight:800;color:var(--gold2);text-transform:uppercase;letter-spacing:.06em;margin:18px 0 8px;border-bottom:1px solid var(--border);padding-bottom:6px;}
+.hint{font-size:.72rem;color:var(--gray);margin-top:-6px;margin-bottom:10px;}
+
+.fotos-grid{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;}
+.foto-item{position:relative;width:90px;height:90px;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
+.foto-item img{width:100%;height:100%;object-fit:cover;}
+.foto-item .rm{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:.7rem;cursor:pointer;line-height:1;}
+.foto-item .cover{position:absolute;bottom:0;left:0;right:0;background:rgba(245,184,0,.92);color:var(--navy);font-size:.6rem;font-weight:800;text-align:center;padding:2px 0;text-transform:uppercase;}
+.upload-box{border:2px dashed var(--border);border-radius:10px;padding:18px;text-align:center;font-size:.82rem;color:var(--gray);cursor:pointer;margin-bottom:14px;}
+.upload-box:hover{border-color:var(--gold);}
+
+.modal-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:20px;border-top:1px solid var(--border);padding-top:16px;}
+.modal-acts button{padding:11px 24px;border-radius:50px;font-weight:700;font-size:.86rem;border:none;cursor:pointer;}
+.btn-cancel{background:var(--light);color:var(--navy);}
+.btn-save{background:var(--navy);color:#fff;}
+.btn-save:disabled{opacity:.6;cursor:wait;}
+
+.empty{text-align:center;padding:60px 20px;color:var(--gray);}
+
+/* Section switch (Inmuebles / Blog) */
+.section-switch{display:flex;gap:8px;margin-bottom:22px;background:#fff;border:1px solid var(--border);border-radius:50px;padding:5px;width:fit-content;}
+.section-switch button{background:none;border:none;border-radius:50px;padding:10px 24px;font-family:var(--fb);font-size:.88rem;font-weight:700;cursor:pointer;color:var(--gray);transition:all .25s;}
+.section-switch button.act{background:var(--navy);color:#fff;}
+
+/* Blog cards */
+.item-card .thumb.blog{aspect-ratio:16/10;}
+.item-card .pcat{display:inline-block;font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--gold2);background:rgba(245,184,0,.13);padding:3px 9px;border-radius:50px;}
+.cover-box{width:100%;aspect-ratio:16/9;border:2px dashed var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:.82rem;color:var(--gray);cursor:pointer;overflow:hidden;position:relative;background:var(--light);}
+.cover-box:hover{border-color:var(--gold);}
+.cover-box img{width:100%;height:100%;object-fit:cover;}
+.cover-box .rm{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border:none;border-radius:50%;width:26px;height:26px;font-size:.9rem;cursor:pointer;}
+.fmthelp{background:var(--light);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:.76rem;color:var(--gray);line-height:1.7;margin-bottom:10px;}
+.fmthelp code{background:#fff;border:1px solid var(--border);border-radius:5px;padding:1px 6px;color:var(--navy);font-weight:600;}
+@media(max-width:640px){.frow,.frow.f3{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="adm-wrap">
+
+  <div class="adm-top">
+    <div>
+      <h1>Panel de administración</h1>
+      <div class="sub">Predios Inmobiliarios — gestión del catálogo</div>
+    </div>
+    <div id="topActions" style="display:none">
+      <button class="btn-logout" onclick="cerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="login-box" id="loginBox">
+    <h2>Acceso administrador</h2>
+    <p>Escribe tu correo autorizado y te enviaremos un enlace de acceso (sin contraseña).</p>
+    <input type="email" id="loginEmail" placeholder="tu@correo.com" value="nicolasmurillo300@gmail.com"/>
+    <button class="btn-p" style="width:100%;justify-content:center" onclick="enviarLink()">Enviar enlace de acceso</button>
+    <div class="msg" id="loginMsg"></div>
+  </div>
+
+  <!-- PANEL -->
+  <div id="panel">
+
+    <div class="section-switch">
+      <button id="secInmuebles" class="act" onclick="cambiarSeccion('inmuebles')">🏠 Inmuebles</button>
+      <button id="secBlog" onclick="cambiarSeccion('blog')">📝 Blog</button>
+    </div>
+
+    <!-- VISTA INMUEBLES -->
+    <div id="vistaInmuebles">
+      <div class="toolbar">
+        <div class="tabs-mod">
+          <div class="tab-mod act" data-m="venta" onclick="cambiarFiltro('venta')">Venta</div>
+          <div class="tab-mod" data-m="arriendo" onclick="cambiarFiltro('arriendo')">Arriendo</div>
+          <div class="tab-mod" data-m="vacacional" onclick="cambiarFiltro('vacacional')">Vacacional</div>
+        </div>
+        <button class="btn-new" onclick="abrirFormulario()">+ Nuevo inmueble</button>
+      </div>
+      <div class="grid-list" id="listado"></div>
+      <div class="empty" id="emptyMsg" style="display:none">No hay inmuebles en esta categoría todavía.</div>
+    </div>
+
+    <!-- VISTA BLOG -->
+    <div id="vistaBlog" style="display:none">
+      <div class="toolbar">
+        <div><strong style="color:var(--navy);">Artículos del blog</strong> <span class="sub" style="color:var(--gray);font-size:.8rem;">— guías jurídicas inmobiliarias</span></div>
+        <button class="btn-new" onclick="abrirFormBlog()">+ Nuevo artículo</button>
+      </div>
+      <div class="grid-list" id="listadoBlog"></div>
+      <div class="empty" id="emptyBlog" style="display:none">Aún no has creado artículos. ¡Crea el primero con “+ Nuevo artículo”!</div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FORM MODAL -->
+<div class="ov" id="formOv">
+  <div class="modal">
+    <h2 id="formTitle">Nuevo inmueble</h2>
+    <form id="form" onsubmit="guardar(event)">
+
+      <div class="frow f3">
+        <div class="fgroup">
+          <label>Modalidad</label>
+          <select id="f_modalidad" onchange="actualizarCampos()">
+            <option value="venta">Venta</option>
+            <option value="arriendo">Arriendo</option>
+            <option value="vacacional">Vacacional</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label>Tipo de inmueble</label>
+          <select id="f_tipo">
+            <option>Casa</option><option>Apartamento</option><option>Local</option>
+            <option>Lote</option><option>Finca</option><option>Oficina</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label>Municipio</label>
+          <select id="f_municipio_sel">
+            <option value="Girardot">Girardot (Cundinamarca)</option>
+            <option value="Ricaurte">Ricaurte (Cundinamarca)</option>
+            <option value="Flandes">Flandes (Tolima)</option>
+            <option value="Espinal">Espinal (Tolima)</option>
+            <option value="Ibagué">Ibagué (Tolima)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="frow">
+        <div class="fgroup">
+          <label>Título del anuncio</label>
+          <input id="f_titulo" placeholder="Ej: Casa en La Magdalena" required/>
+        </div>
+        <div class="fgroup">
+          <label>Barrio</label>
+          <input id="f_barrio" placeholder="Ej: La Magdalena"/>
+        </div>
+      </div>
+
+      <div class="frow f3">
+        <div class="fgroup"><label>Habitaciones</label><input id="f_hab" type="number" min="0" inputmode="numeric" value="0"/></div>
+        <div class="fgroup"><label>Baños</label><input id="f_banos" type="number" min="0" inputmode="numeric" value="0"/></div>
+        <div class="fgroup"><label>Área (m²)</label><input id="f_area" type="number" min="0" inputmode="numeric" value="0"/></div>
+      </div>
+
+      <!-- PARQUEADERO (todas las modalidades) -->
+      <div class="frow">
+        <div class="fgroup">
+          <label>Parqueadero</label>
+          <div class="checks" style="padding-top:8px"><label><input type="checkbox" id="f_parq" onchange="toggleParq()"/> Tiene parqueadero</label></div>
+        </div>
+        <div class="fgroup" id="parqCubWrap" style="display:none">
+          <label>¿Cubierto?</label>
+          <select id="f_parq_cub"><option value="si">Cubierto</option><option value="no">Descubierto</option></select>
+        </div>
+      </div>
+
+      <!-- VENTA -->
+      <div class="campo-venta">
+        <div class="sec-title">Detalles de venta</div>
+        <div class="frow f3">
+          <div class="fgroup"><label>Precio de venta (COP)</label><div class="peso-wrap"><span>$</span><input id="fv_precio" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="350.000.000"/></div></div>
+          <div class="fgroup"><label>Área del lote (m²)</label><input id="fv_areal" type="number" min="0" inputmode="numeric" value="0"/></div>
+          <div class="fgroup"><label>Estrato</label><input id="fv_estrato" type="number" min="1" max="6" inputmode="numeric"/></div>
+        </div>
+        <div class="frow">
+          <div class="fgroup"><label>Antigüedad</label><input id="fv_antiguedad" placeholder="Ej: 12 años"/></div>
+          <div class="fgroup"><label>Predial anual (COP)</label><div class="peso-wrap"><span>$</span><input id="fv_predial" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="850.000"/></div></div>
+        </div>
+        <div class="frow">
+          <div class="fgroup">
+            <label>Administración</label>
+            <div class="checks" style="padding-top:8px"><label><input type="checkbox" id="fv_paga_admon" onchange="toggleAdmon()"/> Paga administración</label></div>
+          </div>
+          <div class="fgroup" id="admonWrap" style="display:none">
+            <label>Valor administración mensual (COP)</label>
+            <div class="peso-wrap"><span>$</span><input id="fv_admon" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="180.000"/></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ARRIENDO -->
+      <div class="campo-arriendo">
+        <div class="sec-title">Detalles de arriendo</div>
+        <div class="frow f3">
+          <div class="fgroup"><label>Canon mensual (COP)</label><div class="peso-wrap"><span>$</span><input id="fa_precio" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="900.000"/></div></div>
+          <div class="fgroup"><label>Estrato</label><input id="fa_estrato" type="number" min="1" max="6" inputmode="numeric"/></div>
+          <div class="fgroup"><label>Piso</label><input id="fa_piso" type="number" min="0" inputmode="numeric"/></div>
+        </div>
+        <div class="checks" style="margin-top:4px;flex-wrap:wrap">
+          <label><input type="checkbox" id="fa_ph"/> Es propiedad horizontal</label>
+          <label><input type="checkbox" id="fa_incluye_admon"/> El canon incluye administración</label>
+        </div>
+      </div>
+
+      <!-- VACACIONAL -->
+      <div class="campo-vacacional">
+        <div class="sec-title">Detalles vacacional</div>
+        <div class="frow f3">
+          <div class="fgroup"><label>Precio entre semana / noche (COP)</label><div class="peso-wrap"><span>$</span><input id="fc_precionoche" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="280.000"/></div></div>
+          <div class="fgroup"><label>Precio fin de semana (COP)</label><div class="peso-wrap"><span>$</span><input id="fc_preciofin" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="1.400.000"/></div></div>
+          <div class="fgroup"><label>Valor aseo (COP)</label><div class="peso-wrap"><span>$</span><input id="fc_aseo" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="80.000"/></div></div>
+        </div>
+        <div class="frow f3">
+          <div class="fgroup"><label>Capacidad (personas)</label><select id="fc_capacidad"></select></div>
+          <div class="fgroup"><label>Número de camas</label><select id="fc_camas"></select></div>
+          <div class="fgroup">
+            <label>&nbsp;</label>
+            <div class="checks" style="padding-top:10px">
+              <label><input type="checkbox" id="fc_conjunto"/> Conjunto cerrado</label>
+              <label><input type="checkbox" id="fc_mascotas"/> Mascotas</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-title">Ubicación y descripción</div>
+      <div class="frow">
+        <div class="fgroup"><label>Latitud</label><input id="f_lat" type="number" step="any" placeholder="4.2996"/></div>
+        <div class="fgroup"><label>Longitud</label><input id="f_lng" type="number" step="any" placeholder="-74.7864"/></div>
+      </div>
+      <div class="hint">Tip: busca la dirección en Google Maps, clic derecho sobre el punto exacto y copia las coordenadas.</div>
+      <div class="frow f1">
+        <div class="fgroup"><label>Descripción</label><textarea id="f_desc" placeholder="Describe el inmueble..."></textarea></div>
+      </div>
+
+      <div class="sec-title">Video (opcional)</div>
+      <div class="frow f1">
+        <div class="fgroup"><label>Link del video (TikTok, YouTube, Instagram…)</label><input id="f_video" placeholder="https://www.tiktok.com/@predios/video/..."/></div>
+      </div>
+      <div class="hint">Pega el enlace del video. En el detalle del inmueble aparecerá un botón “Ver video”.</div>
+
+      <div class="sec-title">Fotos (mínimo recomendado: 10)</div>
+      <div class="fotos-grid" id="fotosGrid"></div>
+      <div class="upload-box" onclick="document.getElementById('fotoInput').click()">📷 Haz clic para seleccionar fotos (puedes elegir varias a la vez)</div>
+      <input type="file" id="fotoInput" accept="image/*" multiple style="display:none" onchange="agregarFotos(event)"/>
+
+      <div class="sec-title">Visibilidad</div>
+      <div class="checks">
+        <label><input type="checkbox" id="f_nuevo"/> Marcar como "Nuevo"</label>
+        <label><input type="checkbox" id="f_publicado" checked/> Publicado (visible en la web)</label>
+      </div>
+
+      <div class="modal-acts">
+        <button type="button" class="btn-cancel" onclick="cerrarFormulario()">Cancelar</button>
+        <button type="submit" class="btn-save" id="btnGuardar">Guardar inmueble</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FORM MODAL BLOG -->
+<div class="ov" id="formBlogOv">
+  <div class="modal">
+    <h2 id="formBlogTitle">Nuevo artículo</h2>
+    <form id="formBlog" onsubmit="guardarArticulo(event)">
+
+      <div class="frow f1">
+        <div class="fgroup">
+          <label>Título del artículo</label>
+          <input id="b_titulo" placeholder="Ej: ¿Qué hacer si tu arrendatario no paga?" required/>
+        </div>
+      </div>
+
+      <div class="frow">
+        <div class="fgroup">
+          <label>Categoría</label>
+          <input id="b_categoria" list="categorias" placeholder="Arrendamiento"/>
+          <datalist id="categorias">
+            <option>Arrendamiento</option><option>Compraventa</option><option>Contratos</option>
+            <option>Impuestos</option><option>Asesoría jurídica</option><option>Avalúos</option><option>Noticias</option>
+          </datalist>
+        </div>
+        <div class="fgroup">
+          <label>Autor</label>
+          <input id="b_autor" placeholder="Predios Inmobiliarios"/>
+        </div>
+      </div>
+
+      <div class="frow f1">
+        <div class="fgroup">
+          <label>Resumen corto (se ve en la lista del blog)</label>
+          <textarea id="b_resumen" placeholder="Una o dos frases que resuman el artículo..." style="min-height:56px"></textarea>
+        </div>
+      </div>
+
+      <div class="sec-title">Imagen de portada</div>
+      <div class="cover-box" id="coverBox" onclick="if(!coverActual&&!coverNueva)document.getElementById('coverInput').click()">
+        <span id="coverPlaceholder">📷 Haz clic para subir la imagen de portada</span>
+      </div>
+      <input type="file" id="coverInput" accept="image/*" style="display:none" onchange="elegirPortada(event)"/>
+
+      <div class="sec-title">Contenido del artículo</div>
+      <div class="fmthelp">
+        <strong>Cómo dar formato:</strong> deja una línea en blanco para separar párrafos ·
+        <code>## Subtítulo</code> para títulos · <code>### Título menor</code> ·
+        <code>- texto</code> para viñetas · <code>**negrita**</code> ·
+        <code>[texto](https://enlace)</code> para enlaces · <code>&gt; texto</code> para una cita.
+      </div>
+      <div class="frow f1">
+        <div class="fgroup">
+          <textarea id="b_contenido" placeholder="Escribe aquí el artículo completo..." style="min-height:280px;line-height:1.7" required></textarea>
+        </div>
+      </div>
+
+      <div class="sec-title">Visibilidad</div>
+      <div class="checks">
+        <label><input type="checkbox" id="b_publicado" checked/> Publicado (visible en el blog)</label>
+      </div>
+
+      <div class="modal-acts">
+        <button type="button" class="btn-cancel" onclick="cerrarFormBlog()">Cancelar</button>
+        <button type="submit" class="btn-save" id="btnGuardarBlog">Guardar artículo</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+// sbClient viene de config.js
+const sb=sbClient;
+
+let items=[];
+let filtroActual='venta';
+let currentEditId=null;
+let fotosActuales=[]; // URLs ya subidas
+let fotosNuevas=[];   // {file, url} pendientes de subir
+
+// Municipio -> Departamento (un solo clic define ambos)
+const MUNICIPIOS={
+  'Girardot':'Cundinamarca',
+  'Ricaurte':'Cundinamarca',
+  'Flandes':'Tolima',
+  'Espinal':'Tolima',
+  'Ibagué':'Tolima'
+};
+
+// Formatea pesos con punto de miles mientras se escribe (solo dígitos).
+function pesoFmt(el){
+  const v=el.value.replace(/[^0-9]/g,'');
+  el.value=v?parseInt(v,10).toLocaleString('es-CO'):'';
+}
+// Lee el número crudo de un campo de pesos.
+function pesoVal(id){
+  return parseInt((document.getElementById(id).value||'').replace(/[^0-9]/g,''),10)||0;
+}
+// Pone un número en un campo de pesos, ya formateado.
+function pesoSet(id,n){
+  document.getElementById(id).value=(n||n===0)&&+n>0?(+n).toLocaleString('es-CO'):'';
+}
+
+function toggleParq(){
+  document.getElementById('parqCubWrap').style.display=document.getElementById('f_parq').checked?'':'none';
+}
+function toggleAdmon(){
+  document.getElementById('admonWrap').style.display=document.getElementById('fv_paga_admon').checked?'':'none';
+}
+
+// Llena los desplegables de 1 a 30 (capacidad y camas).
+function llenarSelects(){
+  const op=['<option value="">—</option>'];
+  for(let i=1;i<=30;i++)op.push(`<option value="${i}">${i}</option>`);
+  document.getElementById('fc_capacidad').innerHTML=op.join('');
+  document.getElementById('fc_camas').innerHTML=op.join('');
+}
+llenarSelects();
+
+// ---- AUTH ----
+sb.auth.onAuthStateChange((_event,session)=>{
+  if(session){
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('panel').style.display='block';
+    document.getElementById('topActions').style.display='block';
+    cargarInmuebles();
+    cargarArticulos();
+  }else{
+    document.getElementById('loginBox').style.display='block';
+    document.getElementById('panel').style.display='none';
+    document.getElementById('topActions').style.display='none';
+  }
+});
+
+async function enviarLink(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const msg=document.getElementById('loginMsg');
+  if(!email){return;}
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin+'/admin.html'}});
+  msg.className='msg '+(error?'err':'ok');
+  msg.textContent=error?('Error: '+error.message):'Listo. Revisa tu correo y haz clic en el enlace de acceso (puede tardar un par de minutos).';
+}
+
+async function cerrarSesion(){ await sb.auth.signOut(); }
+
+// ---- LISTADO ----
+async function cargarInmuebles(){
+  const {data,error}=await sb.from('catalogo_inmuebles').select('*').order('fecha_creacion',{ascending:false});
+  if(error){showToast('Error cargando inmuebles: '+error.message,'error');return;}
+  items=data||[];
+  render();
+}
+
+function cambiarFiltro(m){
+  filtroActual=m;
+  document.querySelectorAll('.tab-mod').forEach(t=>t.classList.toggle('act',t.dataset.m===m));
+  render();
+}
+
+function render(){
+  const cont=document.getElementById('listado');
+  const lista=items.filter(i=>i.modalidad===filtroActual);
+  document.getElementById('emptyMsg').style.display=lista.length?'none':'block';
+  cont.innerHTML=lista.map(p=>{
+    const bc=p.modalidad==='venta'?'bv':p.modalidad==='arriendo'?'ba':'bvac';
+    const bl=p.modalidad==='venta'?'Venta':p.modalidad==='arriendo'?'Arriendo':'Vacacional';
+    const precio=p.modalidad==='vacacional'?(p.precio_fmt||'')+' /noche':(p.precio_fmt||'');
+    const foto=(p.fotos&&p.fotos[0])?p.fotos[0]:'';
+    return `<div class="item-card">
+      <div class="thumb">${foto?`<img src="${foto}" loading="lazy"/>`:'📷'}</div>
+      <div class="body">
+        <div class="badges">
+          <span class="bdg ${bc}">${bl}</span>
+          ${p.nuevo?'<span class="bdg bnew">Nuevo</span>':''}
+          ${!p.publicado?'<span class="bdg bno">Oculto</span>':''}
+        </div>
+        <div class="ptit">${p.titulo}</div>
+        <div class="pmeta">${precio}</div>
+        <div class="pmeta">${p.barrio||''} · ${p.zona||''} · ${(p.fotos||[]).length} foto(s)</div>
+        <div class="item-acts">
+          <button class="btn-edit" onclick="editar('${p.id}')">Editar</button>
+          <button class="btn-pub" onclick="togglePublicado('${p.id}')">${p.publicado?'Ocultar':'Publicar'}</button>
+          <button class="btn-del" onclick="eliminar('${p.id}')">Eliminar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function togglePublicado(id){
+  const it=items.find(x=>x.id===id);
+  const {error}=await sb.from('catalogo_inmuebles').update({publicado:!it.publicado}).eq('id',id);
+  if(error){showToast('Error: '+error.message,'error');return;}
+  it.publicado=!it.publicado;
+  render();
+}
+
+async function eliminar(id){
+  if(!confirm('¿Eliminar este inmueble? Esta acción no se puede deshacer.'))return;
+  // borrar fotos del storage
+  const {data:files}=await sb.storage.from('fotos-inmuebles').list(id);
+  if(files&&files.length){
+    await sb.storage.from('fotos-inmuebles').remove(files.map(f=>id+'/'+f.name));
+  }
+  const {error}=await sb.from('catalogo_inmuebles').delete().eq('id',id);
+  if(error){showToast('Error: '+error.message,'error');return;}
+  items=items.filter(x=>x.id!==id);
+  render();
+}
+
+// ---- FORMULARIO ----
+function actualizarCampos(){
+  const m=document.getElementById('f_modalidad').value;
+  document.querySelectorAll('.campo-venta').forEach(e=>e.style.display=m==='venta'?'':'none');
+  document.querySelectorAll('.campo-arriendo').forEach(e=>e.style.display=m==='arriendo'?'':'none');
+  document.querySelectorAll('.campo-vacacional').forEach(e=>e.style.display=m==='vacacional'?'':'none');
+}
+
+function abrirFormulario(item=null){
+  currentEditId=item?item.id:null;
+  fotosActuales=item?[...(item.fotos||[])]:[];
+  fotosNuevas=[];
+  document.getElementById('formTitle').textContent=item?'Editar inmueble':'Nuevo inmueble';
+  document.getElementById('form').reset();
+
+  document.getElementById('f_modalidad').value=item?item.modalidad:filtroActual;
+  document.getElementById('f_tipo').value=item?.tipo||'Casa';
+  // Municipio: usamos la zona (ciudad) guardada; si no coincide, queda en Girardot.
+  const muni=item?.zona||'Girardot';
+  document.getElementById('f_municipio_sel').value=MUNICIPIOS[muni]?muni:'Girardot';
+  document.getElementById('f_titulo').value=item?.titulo||'';
+  document.getElementById('f_barrio').value=item?.barrio||'';
+  document.getElementById('f_hab').value=item?.hab??0;
+  document.getElementById('f_banos').value=item?.banos??0;
+  document.getElementById('f_area').value=item?.area??0;
+  document.getElementById('f_lat').value=item?.lat??'';
+  document.getElementById('f_lng').value=item?.lng??'';
+  document.getElementById('f_desc').value=item?.descripcion||'';
+  document.getElementById('f_video').value=item?.video_url||'';
+  document.getElementById('f_nuevo').checked=!!item?.nuevo;
+  document.getElementById('f_publicado').checked=item?item.publicado:true;
+
+  // parqueadero (todas)
+  document.getElementById('f_parq').checked=!!item?.parqueadero;
+  document.getElementById('f_parq_cub').value=item?.parqueadero_cubierto?'si':'no';
+  toggleParq();
+
+  // venta
+  pesoSet('fv_precio',item?.precio);
+  document.getElementById('fv_areal').value=item?.area_lote??0;
+  document.getElementById('fv_estrato').value=item?.estrato??'';
+  document.getElementById('fv_antiguedad').value=item?.antiguedad||'';
+  pesoSet('fv_predial',(item?.predial||'').replace(/[^0-9]/g,''));
+  document.getElementById('fv_paga_admon').checked=!!item?.paga_administracion;
+  pesoSet('fv_admon',(item?.administracion||'').replace(/[^0-9]/g,''));
+  toggleAdmon();
+
+  // arriendo
+  pesoSet('fa_precio',item?.precio);
+  document.getElementById('fa_estrato').value=item?.estrato??'';
+  document.getElementById('fa_piso').value=item?.piso??'';
+  document.getElementById('fa_ph').checked=!!item?.propiedad_horizontal;
+  document.getElementById('fa_incluye_admon').checked=!!item?.canon_incluye_admin;
+
+  // vacacional
+  pesoSet('fc_precionoche',item?.precio_por_noche);
+  pesoSet('fc_preciofin',item?.precio_fin_semana);
+  pesoSet('fc_aseo',item?.valor_aseo);
+  document.getElementById('fc_capacidad').value=item?.capacidad??'';
+  document.getElementById('fc_camas').value=item?.camas??'';
+  document.getElementById('fc_conjunto').checked=!!item?.conjunto_cerrado;
+  document.getElementById('fc_mascotas').checked=!!item?.acepta_mascotas;
+
+  actualizarCampos();
+  renderFotos();
+  document.getElementById('formOv').classList.add('op');
+}
+
+function cerrarFormulario(){
+  document.getElementById('formOv').classList.remove('op');
+}
+
+function renderFotos(){
+  const cont=document.getElementById('fotosGrid');
+  let html='';
+  fotosActuales.forEach((url,i)=>{
+    html+=`<div class="foto-item">${i===0?'<div class="cover">Portada</div>':''}<img src="${url}"/><button type="button" class="rm" onclick="quitarFotoActual(${i})">×</button></div>`;
+  });
+  fotosNuevas.forEach((f,i)=>{
+    const idx=fotosActuales.length+i;
+    html+=`<div class="foto-item">${idx===0?'<div class="cover">Portada</div>':''}<img src="${f.url}"/><button type="button" class="rm" onclick="quitarFotoNueva(${i})">×</button></div>`;
+  });
+  cont.innerHTML=html;
+}
+
+function quitarFotoActual(i){ fotosActuales.splice(i,1); renderFotos(); }
+function quitarFotoNueva(i){ fotosNuevas.splice(i,1); renderFotos(); }
+
+// Los navegadores no muestran fotos HEIC/HEIF (formato del iPhone), y las
+// fotos del celular pesan varios MB (subida lenta y web pesada). Por eso
+// cada foto se convierte a JPG y se reduce a máx. 1600px antes de subir.
+function esHeic(file){
+  const t=(file.type||'').toLowerCase();
+  return t==='image/heic'||t==='image/heif'||/\.(heic|heif)$/i.test(file.name||'');
+}
+function comprimirImagen(blob,maxDim=1600,calidad=0.8){
+  return new Promise((resolve,reject)=>{
+    const img=new Image();
+    const url=URL.createObjectURL(blob);
+    img.onload=()=>{
+      URL.revokeObjectURL(url);
+      let w=img.naturalWidth,h=img.naturalHeight;
+      if(w>maxDim||h>maxDim){
+        if(w>=h){h=Math.round(h*maxDim/w);w=maxDim;}
+        else{w=Math.round(w*maxDim/h);h=maxDim;}
+      }
+      const cv=document.createElement('canvas');
+      cv.width=w;cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      cv.toBlob(b=>b?resolve(b):reject(new Error('No se pudo procesar la imagen')),'image/jpeg',calidad);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('No se pudo leer la imagen'));};
+    img.src=url;
+  });
+}
+async function prepararFoto(file){
+  let blob=file;
+  if(esHeic(file)){
+    const c=await heic2any({blob:file,toType:'image/jpeg',quality:0.9});
+    blob=Array.isArray(c)?c[0]:c;
+  }
+  const comprimida=await comprimirImagen(blob);
+  const nombre=(file.name||'foto').replace(/\.[^.]+$/,'')+'.jpg';
+  return new File([comprimida],nombre,{type:'image/jpeg'});
+}
+
+async function agregarFotos(ev){
+  const files=Array.from(ev.target.files);
+  ev.target.value='';
+  if(files.length) showToast('Procesando fotos…','info');
+  for(const file of files){
+    try{
+      const f=await prepararFoto(file);
+      fotosNuevas.push({file:f,url:URL.createObjectURL(f)});
+    }catch(err){
+      showToast('No se pudo procesar '+(file.name||'una foto')+'.','error');
+    }
+  }
+  renderFotos();
+}
+
+async function guardar(ev){
+  ev.preventDefault();
+  const btn=document.getElementById('btnGuardar');
+  btn.disabled=true; btn.textContent='Guardando...';
+
+  const id=currentEditId||crypto.randomUUID();
+  const modalidad=document.getElementById('f_modalidad').value;
+
+  // subir fotos nuevas (todas en paralelo, conservando el orden)
+  try{
+    const subidas=await Promise.all(fotosNuevas.map(async (f,i)=>{
+      const path=`${id}/${Date.now()}_${i}_${f.file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+      const {error:upErr}=await sb.storage.from('fotos-inmuebles').upload(path,f.file);
+      if(upErr) throw upErr;
+      return sb.storage.from('fotos-inmuebles').getPublicUrl(path).data.publicUrl;
+    }));
+    fotosActuales.push(...subidas);
+  }catch(upErr){
+    showToast('Error subiendo foto: '+upErr.message,'error');
+    btn.disabled=false; btn.textContent='Guardar inmueble'; return;
+  }
+  fotosNuevas=[];
+
+  const cop=n=>'$'+Math.round(n||0).toLocaleString('es-CO');
+
+  // Municipio (un clic define ciudad + departamento)
+  const ciudad=document.getElementById('f_municipio_sel').value;
+  const depto=MUNICIPIOS[ciudad]||'';
+  const tieneParq=document.getElementById('f_parq').checked;
+
+  const row={
+    id, modalidad,
+    titulo:document.getElementById('f_titulo').value.trim(),
+    tipo:document.getElementById('f_tipo').value,
+    zona:ciudad,
+    municipio:depto?`${ciudad}, ${depto}`:ciudad,
+    departamento:depto,
+    barrio:document.getElementById('f_barrio').value.trim(),
+    hab:+document.getElementById('f_hab').value||0,
+    banos:+document.getElementById('f_banos').value||0,
+    area:+document.getElementById('f_area').value||0,
+    parqueadero:tieneParq,
+    parqueadero_cubierto:tieneParq?(document.getElementById('f_parq_cub').value==='si'):null,
+    lat:document.getElementById('f_lat').value?+document.getElementById('f_lat').value:null,
+    lng:document.getElementById('f_lng').value?+document.getElementById('f_lng').value:null,
+    descripcion:document.getElementById('f_desc').value.trim(),
+    video_url:document.getElementById('f_video').value.trim()||null,
+    nuevo:document.getElementById('f_nuevo').checked,
+    publicado:document.getElementById('f_publicado').checked,
+    fotos:fotosActuales
+  };
+
+  if(modalidad==='venta'){
+    row.precio=pesoVal('fv_precio');
+    row.precio_fmt=cop(row.precio);
+    row.area_construida=row.area;               // el "Área (m²)" es la construida
+    row.area_lote=+document.getElementById('fv_areal').value||0;
+    row.antiguedad=document.getElementById('fv_antiguedad').value.trim();
+    const pagaAdmon=document.getElementById('fv_paga_admon').checked;
+    row.paga_administracion=pagaAdmon;
+    row.administracion=pagaAdmon?cop(pesoVal('fv_admon')):'No aplica';
+    const predial=pesoVal('fv_predial');
+    row.predial=predial>0?cop(predial):'No aplica';
+    row.estrato=document.getElementById('fv_estrato').value?+document.getElementById('fv_estrato').value:null;
+    row.garaje=tieneParq?1:0;
+  }else if(modalidad==='arriendo'){
+    row.precio=pesoVal('fa_precio');
+    row.precio_fmt=cop(row.precio)+'/mes';
+    row.estrato=document.getElementById('fa_estrato').value?+document.getElementById('fa_estrato').value:null;
+    row.piso=document.getElementById('fa_piso').value?+document.getElementById('fa_piso').value:null;
+    row.propiedad_horizontal=document.getElementById('fa_ph').checked;
+    row.canon_incluye_admin=document.getElementById('fa_incluye_admon').checked;
+  }else{
+    row.precio_por_noche=pesoVal('fc_precionoche');
+    row.precio_fmt=cop(row.precio_por_noche);
+    row.precio_fin_semana=pesoVal('fc_preciofin');
+    row.precio_fin_semana_fmt=cop(row.precio_fin_semana);
+    row.valor_aseo=pesoVal('fc_aseo');
+    row.capacidad=document.getElementById('fc_capacidad').value?+document.getElementById('fc_capacidad').value:null;
+    row.camas=document.getElementById('fc_camas').value?+document.getElementById('fc_camas').value:null;
+    row.conjunto_cerrado=document.getElementById('fc_conjunto').checked;
+    row.acepta_mascotas=document.getElementById('fc_mascotas').checked;
+  }
+
+  const {error}=await sb.from('catalogo_inmuebles').upsert(row);
+  btn.disabled=false; btn.textContent='Guardar inmueble';
+  if(error){ showToast('Error guardando: '+error.message,'error'); return; }
+
+  cerrarFormulario();
+  cargarInmuebles();
+}
+
+function editar(id){
+  const item=items.find(x=>x.id===id);
+  if(item) abrirFormulario(item);
+}
+
+// ====================================================================
+//  BLOG
+// ====================================================================
+let articulos=[];
+let currentBlogId=null;
+let coverActual=null;          // URL ya subida
+let coverNueva=null;           // {file, url} pendiente de subir
+
+function cambiarSeccion(s){
+  const esBlog=s==='blog';
+  document.getElementById('vistaInmuebles').style.display=esBlog?'none':'block';
+  document.getElementById('vistaBlog').style.display=esBlog?'block':'none';
+  document.getElementById('secInmuebles').classList.toggle('act',!esBlog);
+  document.getElementById('secBlog').classList.toggle('act',esBlog);
+}
+
+async function cargarArticulos(){
+  const {data,error}=await sb.from('blog_articulos').select('*').order('fecha_creacion',{ascending:false});
+  if(error){ showToast('Error cargando artículos: '+error.message,'error'); return; }
+  articulos=data||[];
+  renderBlog();
+}
+
+function fmtFechaBlog(iso){
+  if(!iso) return '';
+  return new Date(iso).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'numeric'});
+}
+
+function renderBlog(){
+  const cont=document.getElementById('listadoBlog');
+  document.getElementById('emptyBlog').style.display=articulos.length?'none':'block';
+  cont.innerHTML=articulos.map(a=>{
+    const foto=a.imagen_portada||'';
+    return `<div class="item-card">
+      <div class="thumb blog">${foto?`<img src="${foto}" loading="lazy"/>`:'📝'}</div>
+      <div class="body">
+        <div class="badges">
+          ${a.categoria?`<span class="pcat">${a.categoria}</span>`:''}
+          ${!a.publicado?'<span class="bdg bno">Borrador</span>':''}
+        </div>
+        <div class="ptit">${a.titulo}</div>
+        <div class="pmeta">${fmtFechaBlog(a.fecha_creacion)}</div>
+        <div class="item-acts">
+          <button class="btn-edit" onclick="editarArticulo('${a.id}')">Editar</button>
+          <button class="btn-pub" onclick="togglePublicadoBlog('${a.id}')">${a.publicado?'Ocultar':'Publicar'}</button>
+          <button class="btn-del" onclick="eliminarArticulo('${a.id}')">Eliminar</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function togglePublicadoBlog(id){
+  const a=articulos.find(x=>x.id===id);
+  const {error}=await sb.from('blog_articulos').update({publicado:!a.publicado,fecha_actualizacion:new Date().toISOString()}).eq('id',id);
+  if(error){ showToast('Error: '+error.message,'error'); return; }
+  a.publicado=!a.publicado;
+  renderBlog();
+}
+
+async function eliminarArticulo(id){
+  if(!confirm('¿Eliminar este artículo? Esta acción no se puede deshacer.')) return;
+  const {data:files}=await sb.storage.from('fotos-inmuebles').list('blog/'+id);
+  if(files&&files.length){
+    await sb.storage.from('fotos-inmuebles').remove(files.map(f=>'blog/'+id+'/'+f.name));
+  }
+  const {error}=await sb.from('blog_articulos').delete().eq('id',id);
+  if(error){ showToast('Error: '+error.message,'error'); return; }
+  articulos=articulos.filter(x=>x.id!==id);
+  renderBlog();
+}
+
+function renderPortada(){
+  const box=document.getElementById('coverBox');
+  const url=coverNueva?coverNueva.url:coverActual;
+  if(url){
+    box.innerHTML=`<img src="${url}"/><button type="button" class="rm" onclick="quitarPortada(event)">×</button>`;
+  }else{
+    box.innerHTML='<span id="coverPlaceholder">📷 Haz clic para subir la imagen de portada</span>';
+  }
+}
+
+async function elegirPortada(ev){
+  const file=ev.target.files[0];
+  ev.target.value='';
+  if(!file) return;
+  try{
+    showToast('Procesando imagen…','info');
+    const f=await prepararFoto(file);
+    coverNueva={file:f,url:URL.createObjectURL(f)};
+  }catch(err){
+    showToast('No se pudo procesar la imagen.','error');
+    return;
+  }
+  renderPortada();
+}
+
+function quitarPortada(ev){
+  ev.stopPropagation();
+  coverActual=null; coverNueva=null;
+  renderPortada();
+}
+
+function abrirFormBlog(art=null){
+  currentBlogId=art?art.id:null;
+  coverActual=art?.imagen_portada||null;
+  coverNueva=null;
+  document.getElementById('formBlogTitle').textContent=art?'Editar artículo':'Nuevo artículo';
+  document.getElementById('formBlog').reset();
+  document.getElementById('b_titulo').value=art?.titulo||'';
+  document.getElementById('b_categoria').value=art?.categoria||'';
+  document.getElementById('b_autor').value=art?.autor||'Predios Inmobiliarios';
+  document.getElementById('b_resumen').value=art?.resumen||'';
+  document.getElementById('b_contenido').value=art?.contenido||'';
+  document.getElementById('b_publicado').checked=art?art.publicado:true;
+  renderPortada();
+  document.getElementById('formBlogOv').classList.add('op');
+}
+
+function cerrarFormBlog(){ document.getElementById('formBlogOv').classList.remove('op'); }
+
+function editarArticulo(id){
+  const art=articulos.find(x=>x.id===id);
+  if(art) abrirFormBlog(art);
+}
+
+async function guardarArticulo(ev){
+  ev.preventDefault();
+  const btn=document.getElementById('btnGuardarBlog');
+  btn.disabled=true; btn.textContent='Guardando...';
+
+  const id=currentBlogId||crypto.randomUUID();
+
+  // subir portada nueva
+  if(coverNueva){
+    const path=`blog/${id}/${Date.now()}_${coverNueva.file.name.replace(/[^a-zA-Z0-9._-]/g,'_')}`;
+    const {error:upErr}=await sb.storage.from('fotos-inmuebles').upload(path,coverNueva.file);
+    if(upErr){ showToast('Error subiendo la imagen: '+upErr.message,'error'); btn.disabled=false; btn.textContent='Guardar artículo'; return; }
+    const {data}=sb.storage.from('fotos-inmuebles').getPublicUrl(path);
+    coverActual=data.publicUrl;
+    coverNueva=null;
+  }
+
+  const row={
+    id,
+    titulo:document.getElementById('b_titulo').value.trim(),
+    categoria:document.getElementById('b_categoria').value.trim()||null,
+    autor:document.getElementById('b_autor').value.trim()||'Predios Inmobiliarios',
+    resumen:document.getElementById('b_resumen').value.trim()||null,
+    contenido:document.getElementById('b_contenido').value,
+    imagen_portada:coverActual||null,
+    publicado:document.getElementById('b_publicado').checked,
+    fecha_actualizacion:new Date().toISOString()
+  };
+
+  const {error}=await sb.from('blog_articulos').upsert(row);
+  btn.disabled=false; btn.textContent='Guardar artículo';
+  if(error){ showToast('Error guardando: '+error.message,'error'); return; }
+
+  cerrarFormBlog();
+  cargarArticulos();
+}
+</script>
+</body>
+</html>
