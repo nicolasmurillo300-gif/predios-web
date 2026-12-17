@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Servicios Inmobiliarios | Predios Inmobiliarios – Girardot</title>
+  <meta name="description" content="Administración de inmuebles, arriendo, venta, alquiler vacacional y asesoría jurídica en Girardot, Ricaurte y Flandes. Conozca todos los servicios de Predios Inmobiliarios." />
+  <link rel="canonical" href="https://prediosinmobiliariosgirardot.com/servicios.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://prediosinmobiliariosgirardot.com/servicios.html" />
+  <meta property="og:title" content="Servicios Inmobiliarios | Predios Inmobiliarios – Girardot" />
+  <meta property="og:description" content="Administración, arriendo, venta, alquiler vacacional y asesoría jurídica. Más de 10 años respaldando propietarios e inversionistas en Girardot." />
+  <meta property="og:image" content="https://prediosinmobiliariosgirardot.com/logo.png" />
+  <meta property="og:locale" content="es_CO" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    body{background:var(--light);}
+
+    /* HERO */
+    .hero{margin-top:62px;background:linear-gradient(110deg,var(--navy3) 0%,var(--navy) 55%,#1a3575 100%);padding:64px 0 56px;position:relative;overflow:hidden;}
+    .hero::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(255,255,255,.018) 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(255,255,255,.018) 60px);}
+    .hero-inner{position:relative;z-index:1;text-align:center;max-width:680px;margin:0 auto;}
+    .hero-kicker{font-size:.74rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+    .hero-title{font-family:var(--fd);font-size:clamp(1.9rem,4vw,3rem);font-weight:700;color:#fff;line-height:1.2;margin-bottom:14px;}
+    .hero-title em{color:var(--gold);font-style:normal;}
+    .hero-sub{font-size:1rem;color:rgba(255,255,255,.65);line-height:1.7;margin-bottom:32px;}
+    .hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+    /* SECTION LABEL */
+    .slbl{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+    .slbl::before,.slbl::after{content:"";display:block;width:28px;height:1.5px;background:var(--gold);opacity:.5;}
+    .stitle{font-family:var(--fd);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;color:var(--navy);margin-bottom:12px;}
+    .ssub{font-size:.95rem;color:var(--gray);line-height:1.7;max-width:580px;}
+
+    /* SERVICES GRID */
+    .svcs{padding:80px 0;}
+    .svc-card{background:#fff;border-radius:20px;border:1.5px solid var(--border);overflow:hidden;transition:all .4s ease;position:relative;}
+    .svc-card:hover{transform:translateY(-6px);box-shadow:0 16px 48px rgba(30,42,94,.12);border-color:transparent;}
+    .svc-card-top{padding:32px 32px 24px;border-bottom:1px solid var(--border);}
+    .svc-icon{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:18px;}
+    .svc-icon svg{width:28px;height:28px;}
+    .svc-card-title{font-family:var(--fd);font-size:1.2rem;font-weight:700;color:var(--navy);margin-bottom:8px;}
+    .svc-card-desc{font-size:.88rem;color:var(--gray);line-height:1.65;}
+    .svc-card-body{padding:24px 32px 32px;}
+    .svc-list{display:flex;flex-direction:column;gap:9px;margin-bottom:24px;}
+    .svc-list li{display:flex;align-items:flex-start;gap:9px;font-size:.84rem;color:var(--navy);}
+    .svc-list li::before{content:"";flex-shrink:0;margin-top:6px;width:6px;height:6px;border-radius:50%;background:var(--gold);}
+    .svc-commission{background:var(--light);border-radius:12px;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px;}
+    .svc-commission-label{font-size:.78rem;color:var(--gray);font-weight:500;}
+    .svc-commission-value{font-family:var(--fd);font-size:1.6rem;font-weight:900;color:var(--navy);}
+    .svc-commission-value span{font-size:.8rem;font-weight:600;color:var(--gray);}
+
+    /* GRID LAYOUTS */
+    .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:24px;}
+
+    /* JURIDICA SECTION */
+    .juridica{background:var(--navy);padding:72px 0;position:relative;overflow:hidden;}
+    .juridica::before{content:'';position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1589829545856-d10d557cf95f?w=1200&auto=format&fit=crop&q=60') center/cover no-repeat;opacity:.06;}
+    .juridica-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+    .juridica .slbl{color:var(--gold);}
+    .juridica .slbl::before,.juridica .slbl::after{background:var(--gold);}
+    .juridica .stitle{color:#fff;}
+    .juridica .ssub{color:rgba(255,255,255,.65);max-width:100%;}
+    .jlist{display:flex;flex-direction:column;gap:14px;margin-top:24px;}
+    .jitem{display:flex;align-items:flex-start;gap:14px;}
+    .jitem-icon{width:38px;height:38px;border-radius:10px;background:rgba(245,184,0,.15);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+    .jitem-icon svg{width:18px;height:18px;stroke:var(--gold);}
+    .jitem-text{font-size:.88rem;color:rgba(255,255,255,.75);line-height:1.6;}
+    .jitem-title{font-weight:700;color:#fff;font-size:.9rem;margin-bottom:3px;}
+
+    /* CTA SECTION */
+    .cta-sec{padding:80px 0;background:#fff;text-align:center;}
+    .cta-box{max-width:640px;margin:0 auto;}
+    .cta-box .stitle{margin-bottom:14px;}
+    .cta-box .ssub{margin:0 auto 32px;text-align:center;}
+    .cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+    /* RESPONSIVE */
+    @media(max-width:1024px){.grid-3{grid-template-columns:repeat(2,1fr);}}
+    @media(max-width:768px){
+      .grid-2,.grid-3{grid-template-columns:1fr;}
+      .juridica-inner{grid-template-columns:1fr;gap:36px;}
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <header class="nav">
+    <div class="ni">
+      <a href="index.html" class="nl-logo-wrap">
+        <img src="logo.png" alt="Predios Inmobiliarios" class="nl-img" style="height:52px;width:auto;"/>
+      </a>
+      <nav class="nm">
+        <a href="index.html">Inicio</a>
+        <a href="inmuebles.html">Inmuebles</a>
+        <a href="servicios.html" class="act">Servicios</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#nosotros">Nosotros</a>
+        <a href="index.html#contacto">Contacto</a>
+      </nav>
+      <div class="na">
+        <a href="publicar.html" class="btn-p">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 5v14M5 12h14"/></svg>
+          Quiero arrendar o vender
+        </a>
+        <button class="hb-btn" id="hb" aria-label="Menú"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE MENU -->
+  <nav class="mm" id="mm">
+    <a href="index.html">Inicio</a>
+    <a href="inmuebles.html">Inmuebles</a>
+    <a href="servicios.html" class="act">Servicios</a>
+    <a href="blog.html">Blog</a>
+    <a href="index.html#nosotros">Nosotros</a>
+    <a href="index.html#contacto">Contacto</a>
+    <a href="simulador.html">Simulador gastos</a>
+    <a href="publicar.html" class="cta-m">+ Quiero arrendar o vender</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-kicker">Nuestros servicios</div>
+        <h1 class="hero-title">Soluciones inmobiliarias<br/><em>para cada necesidad</em></h1>
+        <p class="hero-sub">Administración, arriendo, venta y asesoría jurídica. Todo lo que necesita para gestionar su inmueble con tranquilidad y respaldo profesional.</p>
+        <div class="hero-btns">
+          <a href="publicar.html" class="btn-p">Consignar mi inmueble</a>
+          <a href="inmuebles.html" class="btn-n">Ver inmuebles</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SERVICIOS PRINCIPALES -->
+  <section class="svcs">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:48px;">
+        <div class="slbl">Lo que hacemos</div>
+        <h2 class="stitle">Servicios inmobiliarios completos</h2>
+        <p class="ssub" style="margin:0 auto;">Acompañamos a propietarios, compradores y arrendatarios en cada etapa del proceso inmobiliario.</p>
+      </div>
+
+      <!-- FILA 1: Administración y Arriendo -->
+      <div class="grid-2">
+
+        <!-- Administración -->
+        <div class="svc-card">
+          <div class="svc-card-top">
+            <div class="svc-icon" style="background:rgba(245,184,0,.12);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#D9A300" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <h2 class="svc-card-title">Administración de inmuebles</h2>
+            <p class="svc-card-desc">Nos encargamos de todo: desde conseguir el arrendatario ideal hasta el seguimiento mensual del pago. Usted recibe su dinero sin complicaciones.</p>
+          </div>
+          <div class="svc-card-body">
+            <ul class="svc-list">
+              <li>Comercialización y publicidad del inmueble</li>
+              <li>Estudio de antecedentes y capacidad económica</li>
+              <li>Elaboración del contrato de arrendamiento</li>
+              <li>Gestión administrativa mensual</li>
+              <li>Seguimiento de pagos y control de mora</li>
+              <li>Acompañamiento jurídico ante incumplimientos</li>
+              <li>Gestión de novedades y reparaciones</li>
+              <li>Seguimiento de la relación contractual</li>
+            </ul>
+            <div class="svc-commission">
+              <span class="svc-commission-label">Comisión mensual</span>
+              <span class="svc-commission-value">10% <span>del canon</span></span>
+            </div>
+            <a href="publicar.html" class="btn-p" style="width:100%;justify-content:center;">Administrar mi inmueble</a>
+          </div>
+        </div>
+
+        <!-- Arriendo -->
+        <div class="svc-card">
+          <div class="svc-card-top">
+            <div class="svc-icon" style="background:rgba(16,185,129,.1);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+            </div>
+            <h2 class="svc-card-title">Arriendo de inmuebles</h2>
+            <p class="svc-card-desc">Ayudamos a propietarios a encontrar arrendatarios confiables para sus inmuebles residenciales, comerciales e industriales en la región.</p>
+          </div>
+          <div class="svc-card-body">
+            <ul class="svc-list">
+              <li>Fotografía y publicación del inmueble</li>
+              <li>Atención de interesados y visitas guiadas</li>
+              <li>Verificación de referencias personales y comerciales</li>
+              <li>Análisis de capacidad de pago</li>
+              <li>Elaboración del contrato de arrendamiento</li>
+              <li>Entrega formal del inmueble con acta</li>
+            </ul>
+            <div class="svc-commission">
+              <span class="svc-commission-label">Comisión administración</span>
+              <span class="svc-commission-value">10% <span>mensual</span></span>
+            </div>
+            <a href="https://wa.me/573008229131?text=Hola,%20estoy%20interesado%20en%20arrendar%20mi%20inmueble%20con%20Predios%20Inmobiliarios." target="_blank" class="btn-wa" style="width:100%;justify-content:center;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Consultar por WhatsApp
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- FILA 2: Venta, Vacacional, Simulador -->
+      <div class="grid-3">
+
+        <!-- Venta -->
+        <div class="svc-card">
+          <div class="svc-card-top">
+            <div class="svc-icon" style="background:rgba(30,42,94,.08);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#1E2A5E" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <h2 class="svc-card-title">Venta de inmuebles</h2>
+            <p class="svc-card-desc">Gestionamos la venta de su propiedad desde la valoración hasta la escrituración, buscando el mejor precio en el mercado.</p>
+          </div>
+          <div class="svc-card-body">
+            <ul class="svc-list">
+              <li>Valoración comercial del inmueble</li>
+              <li>Fotografía profesional y publicación</li>
+              <li>Atención de compradores interesados</li>
+              <li>Coordinación de visitas</li>
+              <li>Revisión de promesa de compraventa</li>
+              <li>Coordinación de estudio de títulos</li>
+              <li>Acompañamiento hasta la escrituración</li>
+            </ul>
+            <div class="svc-commission">
+              <span class="svc-commission-label">Comisión venta urbana</span>
+              <span class="svc-commission-value">3%</span>
+            </div>
+            <div class="svc-commission" style="margin-top:8px;">
+              <span class="svc-commission-label">Comisión venta rural</span>
+              <span class="svc-commission-value">5%</span>
+            </div>
+            <a href="publicar.html" class="btn-p" style="width:100%;justify-content:center;margin-top:16px;">Vender mi inmueble</a>
+          </div>
+        </div>
+
+        <!-- Vacacional -->
+        <div class="svc-card">
+          <div class="svc-card-top">
+            <div class="svc-icon" style="background:rgba(217,119,6,.1);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+            </div>
+            <h2 class="svc-card-title">Alquiler vacacional</h2>
+            <p class="svc-card-desc">Administramos su finca, cabaña o casa de descanso para alquileres de corta duración. Girardot y la región son destino turístico todo el año.</p>
+          </div>
+          <div class="svc-card-body">
+            <ul class="svc-list">
+              <li>Publicación en plataformas especializadas</li>
+              <li>Atención y coordinación de reservas</li>
+              <li>Gestión de check-in y check-out</li>
+              <li>Supervisión del estado del inmueble</li>
+              <li>Cobro y liquidación de tarifas</li>
+            </ul>
+            <a href="https://wa.me/573008229131?text=Hola,%20tengo%20un%20inmueble%20vacacional%20y%20me%20gustar%C3%ADa%20conocer%20el%20servicio%20de%20Predios%20Inmobiliarios." target="_blank" class="btn-wa" style="width:100%;justify-content:center;margin-top:24px;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+              Consultar disponibilidad
+            </a>
+          </div>
+        </div>
+
+        <!-- Simulador -->
+        <div class="svc-card">
+          <div class="svc-card-top">
+            <div class="svc-icon" style="background:rgba(99,102,241,.1);">
+              <svg viewBox="0 0 24 24" fill="none" stroke="#6366f1" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <h2 class="svc-card-title">Simuladores gratuitos</h2>
+            <p class="svc-card-desc">Calcule antes de decidir. Nuestros simuladores le ayudan a estimar el canon neto y los gastos notariales de su operación inmobiliaria.</p>
+          </div>
+          <div class="svc-card-body">
+            <ul class="svc-list">
+              <li>Simulador de canon neto de arriendo</li>
+              <li>Comisión de administración 10%</li>
+              <li>GMF 4×1000 y seguro primer mes</li>
+              <li>Simulador de gastos notariales</li>
+              <li>Notaría, registro y beneficencia</li>
+            </ul>
+            <a href="simulador.html" class="btn-n" style="width:100%;justify-content:center;margin-top:24px;">Usar simuladores</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ASESORÍA JURÍDICA -->
+  <section class="juridica">
+    <div class="container">
+      <div class="juridica-inner">
+        <div>
+          <div class="slbl">Respaldo legal</div>
+          <h2 class="stitle">Asesoría jurídica inmobiliaria</h2>
+          <p class="ssub">Contamos con respaldo jurídico para acompañar cada operación. Propietarios y compradores pueden tomar decisiones con seguridad.</p>
+        </div>
+        <div class="jlist">
+          <div class="jitem">
+            <div class="jitem-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <div>
+              <div class="jitem-title">Revisión de contratos</div>
+              <div class="jitem-text">Revisamos los contratos de compraventa y arrendamiento para proteger sus intereses.</div>
+            </div>
+          </div>
+          <div class="jitem">
+            <div class="jitem-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            </div>
+            <div>
+              <div class="jitem-title">Estudio de títulos</div>
+              <div class="jitem-text">Coordinamos el estudio de títulos para verificar que el inmueble esté libre de gravámenes e hipotecas.</div>
+            </div>
+          </div>
+          <div class="jitem">
+            <div class="jitem-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            </div>
+            <div>
+              <div class="jitem-title">Gestión de incumplimientos</div>
+              <div class="jitem-text">Acompañamos a los propietarios en los procesos de cobro y recuperación del inmueble cuando el arrendatario incumple.</div>
+            </div>
+          </div>
+          <div class="jitem">
+            <div class="jitem-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            </div>
+            <div>
+              <div class="jitem-title">Acompañamiento a escrituración</div>
+              <div class="jitem-text">Coordinamos y acompañamos el proceso de escrituración pública hasta la entrega del inmueble.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section class="cta-sec">
+    <div class="container">
+      <div class="cta-box">
+        <div class="slbl">Dé el primer paso</div>
+        <h2 class="stitle">¿Listo para trabajar con Predios?</h2>
+        <p class="ssub">Contáctenos y cuéntenos sobre su inmueble. Le explicamos qué servicio se ajusta mejor a su situación sin ningún compromiso.</p>
+        <div class="cta-btns">
+          <a href="publicar.html" class="btn-p">Consignar mi inmueble</a>
+          <a href="https://wa.me/573008229131?text=Hola,%20quiero%20conocer%20los%20servicios%20de%20Predios%20Inmobiliarios." target="_blank" class="btn-wa">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            Escribir por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="foot">
+    <div class="container">
+      <div class="footg">
+        <div>
+          <div class="flogo">
+            <svg width="36" height="36" viewBox="0 0 44 44" fill="none"><rect width="44" height="44" rx="10" fill="#F5B800"/><path d="M22 8L8 20v16h10v-10h8v10h10V20L22 8z" fill="#1E2A5E"/></svg>
+            <div><div class="flon">Predios Inmobiliarios</div><div class="flos">Real Estate</div></div>
+          </div>
+          <p class="fdesc">Más de 10 años conectando familias e inversionistas con el inmueble ideal en Girardot, Ricaurte, Flandes y la región.</p>
+        </div>
+        <div><div class="fct">Servicios</div><ul class="flinks"><li><a href="servicios.html#administracion">Administración</a></li><li><a href="servicios.html#arriendo">Arriendo</a></li><li><a href="servicios.html#venta">Venta</a></li><li><a href="servicios.html#vacacional">Alquiler vacacional</a></li><li><a href="simulador.html">Simuladores</a></li></ul></div>
+        <div><div class="fct">Inmuebles</div><ul class="flinks"><li><a href="inmuebles.html?tab=venta">Venta</a></li><li><a href="inmuebles.html?tab=arriendo">Arriendo</a></li><li><a href="inmuebles.html?tab=vacacional">Alquiler vacacional</a></li><li><a href="publicar.html">Consignar inmueble</a></li><li><a href="blog.html">Blog jurídico</a></li></ul></div>
+        <div><div class="fct">Contacto</div><ul class="flinks"><li><a href="tel:+573008229131">+57 300 822 9131</a></li><li>prediosinmobiliarios@gmail.com</li><li>Girardot · Ricaurte · Flandes</li><li style="color:rgba(255,255,255,.32);font-size:.77rem;margin-top:7px;line-height:1.6;">Lun–Vie 8am–6pm<br/>Sáb 9am–1pm</li></ul></div>
+      </div>
+      <div class="fbot">
+        <p>© 2025 <span>Predios Inmobiliarios Real Estate</span> · Girardot, Cundinamarca · Todos los derechos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- WhatsApp flotante -->
+  <a href="https://wa.me/573008229131?text=Hola,%20estoy%20interesado%20en%20los%20servicios%20de%20Predios%20Inmobiliarios." target="_blank" class="wa-fab" aria-label="WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+
+  <script src="main.js"></script>
+</body>
+</html>

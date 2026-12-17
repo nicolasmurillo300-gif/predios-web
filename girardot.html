@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Inmobiliaria en Girardot | Predios Inmobiliarios – Venta y Arriendo</title>
+  <meta name="description" content="Inmobiliaria en Girardot con más de 10 años de experiencia. Casas, apartamentos y locales en venta y arriendo. Administración, asesoría jurídica y alquiler vacacional." />
+  <link rel="canonical" href="https://prediosinmobiliariosgirardot.com/girardot.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://prediosinmobiliariosgirardot.com/girardot.html" />
+  <meta property="og:title" content="Inmobiliaria en Girardot | Predios Inmobiliarios" />
+  <meta property="og:description" content="Encuentra casas, apartamentos y locales en venta y arriendo en Girardot. Inmobiliaria con más de 10 años en la región." />
+  <meta property="og:image" content="https://prediosinmobiliariosgirardot.com/logo.png" />
+  <meta property="og:locale" content="es_CO" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="styles.css"/>
+  <style>
+    body{background:var(--light);}
+    .hero{margin-top:62px;background:linear-gradient(110deg,var(--navy3) 0%,var(--navy) 55%,#1a3575 100%);padding:72px 0 60px;position:relative;overflow:hidden;}
+    .hero::before{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent,transparent 59px,rgba(255,255,255,.018) 60px),repeating-linear-gradient(90deg,transparent,transparent 59px,rgba(255,255,255,.018) 60px);}
+    .hero-inner{position:relative;z-index:1;max-width:700px;}
+    .hero-kicker{font-size:.74rem;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+    .hero-title{font-family:var(--fd);font-size:clamp(2rem,4.5vw,3.2rem);font-weight:700;color:#fff;line-height:1.15;margin-bottom:16px;}
+    .hero-title em{color:var(--gold);font-style:normal;}
+    .hero-sub{font-size:1rem;color:rgba(255,255,255,.65);line-height:1.75;margin-bottom:32px;max-width:580px;}
+    .hero-btns{display:flex;gap:12px;flex-wrap:wrap;}
+    .slbl{display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+    .slbl::before,.slbl::after{content:"";display:block;width:28px;height:1.5px;background:var(--gold);opacity:.5;}
+    .stitle{font-family:var(--fd);font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;color:var(--navy);margin-bottom:12px;}
+    .ssub{font-size:.95rem;color:var(--gray);line-height:1.7;}
+
+    .info-sec{padding:72px 0;}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;}
+    .info-text p{font-size:.93rem;color:var(--gray);line-height:1.75;margin-bottom:16px;}
+    .info-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+    .stat-card{background:#fff;border-radius:16px;border:1.5px solid var(--border);padding:24px;text-align:center;}
+    .stat-num{font-family:var(--fd);font-size:2rem;font-weight:900;color:var(--navy);margin-bottom:4px;}
+    .stat-label{font-size:.8rem;color:var(--gray);}
+
+    .tipos-sec{padding:64px 0;background:#fff;}
+    .tipos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;}
+    .tipo-card{background:var(--light);border-radius:16px;padding:28px 24px;text-align:center;border:1.5px solid var(--border);transition:all .3s;}
+    .tipo-card:hover{transform:translateY(-4px);box-shadow:0 10px 32px rgba(30,42,94,.1);border-color:var(--gold);}
+    .tipo-icon{font-size:2.4rem;margin-bottom:14px;}
+    .tipo-title{font-family:var(--fd);font-size:1.05rem;font-weight:700;color:var(--navy);margin-bottom:8px;}
+    .tipo-desc{font-size:.84rem;color:var(--gray);line-height:1.6;}
+
+    .barrios-sec{padding:64px 0;}
+    .barrios-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:32px;}
+    .barrio-tag{background:#fff;border:1.5px solid var(--border);border-radius:50px;padding:10px 18px;text-align:center;font-size:.84rem;font-weight:600;color:var(--navy);transition:all .3s;}
+    .barrio-tag:hover{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+    .cta-sec{background:var(--navy);padding:72px 0;text-align:center;}
+    .cta-sec .stitle{color:#fff;}
+    .cta-sec .ssub{color:rgba(255,255,255,.65);max-width:560px;margin:0 auto 32px;}
+    .cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+    @media(max-width:768px){
+      .info-grid,.tipos-grid{grid-template-columns:1fr;}
+      .info-stats,.barrios-grid{grid-template-columns:repeat(2,1fr);}
+    }
+  </style>
+</head>
+<body>
+  <!-- NAV -->
+  <header class="nav">
+    <div class="ni">
+      <a href="index.html" class="nl-logo-wrap">
+        <img src="logo.png" alt="Predios Inmobiliarios" class="nl-img" style="height:52px;width:auto;"/>
+      </a>
+      <nav class="nm">
+        <a href="index.html">Inicio</a>
+        <a href="inmuebles.html">Inmuebles</a>
+        <a href="servicios.html">Servicios</a>
+        <a href="blog.html">Blog</a>
+        <a href="index.html#nosotros">Nosotros</a>
+        <a href="index.html#contacto">Contacto</a>
+      </nav>
+      <div class="na">
+        <a href="publicar.html" class="btn-p">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8"><path d="M12 5v14M5 12h14"/></svg>
+          Quiero arrendar o vender
+        </a>
+        <button class="hb-btn" id="hb" aria-label="Menú"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <nav class="mm" id="mm">
+    <a href="index.html">Inicio</a>
+    <a href="inmuebles.html">Inmuebles</a>
+    <a href="servicios.html">Servicios</a>
+    <a href="blog.html">Blog</a>
+    <a href="index.html#nosotros">Nosotros</a>
+    <a href="index.html#contacto">Contacto</a>
+    <a href="publicar.html" class="cta-m">+ Quiero arrendar o vender</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <div class="hero-kicker">Inmobiliaria en Girardot</div>
+        <h1 class="hero-title">Compra, vende o arrienda<br/><em>en Girardot</em><br/>con respaldo profesional</h1>
+        <p class="hero-sub">Predios Inmobiliarios lleva más de 10 años ayudando a familias e inversionistas a encontrar el inmueble ideal en Girardot, Cundinamarca. Conocemos el mercado local como nadie.</p>
+        <div class="hero-btns">
+          <a href="inmuebles.html?municipio=Girardot" class="btn-p">Ver inmuebles en Girardot</a>
+          <a href="publicar.html" class="btn-n">Consignar mi inmueble</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INFO + STATS -->
+  <section class="info-sec">
+    <div class="container">
+      <div class="info-grid">
+        <div class="info-text">
+          <div class="slbl">La ciudad del sol</div>
+          <h2 class="stitle">Girardot: destino de vida e inversión</h2>
+          <p>Girardot es el principal centro urbano del Cundinamarca sur. Con su clima cálido permanente, infraestructura turística y conexión directa con Bogotá, es uno de los destinos más atractivos para vivir, invertir y vacacionar en Colombia.</p>
+          <p>Su mercado inmobiliario es dinámico. Los inmuebles en Girardot son muy apetecidos tanto para arriendo residencial como para alquiler vacacional, especialmente casas con piscina, apartamentos modernos y fincas de descanso.</p>
+          <p>En Predios Inmobiliarios conocemos cada barrio, cada sector y las tendencias del mercado. Le ayudamos a tomar la mejor decisión.</p>
+          <div style="margin-top:24px;">
+            <a href="inmuebles.html?municipio=Girardot" class="btn-p">Ver inmuebles disponibles</a>
+          </div>
+        </div>
+        <div class="info-stats">
+          <div class="stat-card"><div class="stat-num">+10</div><div class="stat-label">Años en Girardot</div></div>
+          <div class="stat-card"><div class="stat-num">3%</div><div class="stat-label">Comisión venta urbana</div></div>
+          <div class="stat-card"><div class="stat-num">10%</div><div class="stat-label">Comisión administración</div></div>
+          <div class="stat-card"><div class="stat-num">300<br/>822 9131</div><div class="stat-label">Línea directa</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TIPOS DE INMUEBLES -->
+  <section class="tipos-sec">
+    <div class="container">
+      <div style="text-align:center;">
+        <div class="slbl">Qué encontrará</div>
+        <h2 class="stitle">Tipos de inmuebles en Girardot</h2>
+      </div>
+      <div class="tipos-grid">
+        <div class="tipo-card">
+          <div class="tipo-icon">🏠</div>
+          <div class="tipo-title">Casas</div>
+          <div class="tipo-desc">Casas con y sin piscina en barrios residenciales y conjuntos cerrados de Girardot.</div>
+        </div>
+        <div class="tipo-card">
+          <div class="tipo-icon">🏢</div>
+          <div class="tipo-title">Apartamentos</div>
+          <div class="tipo-desc">Apartamentos nuevos y usados en conjuntos con zonas comunes, ideales para vivir o invertir.</div>
+        </div>
+        <div class="tipo-card">
+          <div class="tipo-icon">🏖️</div>
+          <div class="tipo-title">Alquiler vacacional</div>
+          <div class="tipo-desc">Fincas, cabañas y casas para alquiler por días. Girardot es el destino vacacional más visitado del país.</div>
+        </div>
+        <div class="tipo-card">
+          <div class="tipo-icon">🏪</div>
+          <div class="tipo-title">Locales comerciales</div>
+          <div class="tipo-desc">Locales en zonas de alto tráfico comercial para arrendar o comprar.</div>
+        </div>
+        <div class="tipo-card">
+          <div class="tipo-icon">🌿</div>
+          <div class="tipo-title">Lotes y terrenos</div>
+          <div class="tipo-desc">Lotes urbanos y rurales para construcción o inversión en Girardot y sus alrededores.</div>
+        </div>
+        <div class="tipo-card">
+          <div class="tipo-icon">🏭</div>
+          <div class="tipo-title">Inmuebles industriales</div>
+          <div class="tipo-desc">Bodegas y galpones para actividades industriales, logísticas o comerciales.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BARRIOS -->
+  <section class="barrios-sec">
+    <div class="container">
+      <div class="slbl">Cobertura local</div>
+      <h2 class="stitle">Barrios y sectores de Girardot</h2>
+      <p class="ssub">Tenemos inmuebles en los principales sectores de Girardot.</p>
+      <div class="barrios-grid">
+        <div class="barrio-tag">La Estación</div>
+        <div class="barrio-tag">Centro</div>
+        <div class="barrio-tag">Arrayanes</div>
+        <div class="barrio-tag">La Esperanza</div>
+        <div class="barrio-tag">Boston</div>
+        <div class="barrio-tag">La Independencia</div>
+        <div class="barrio-tag">Versalles</div>
+        <div class="barrio-tag">San Jorge</div>
+        <div class="barrio-tag">Nariño</div>
+        <div class="barrio-tag">Villa del Prado</div>
+        <div class="barrio-tag">La Lorena</div>
+        <div class="barrio-tag">Portal del Río</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-sec">
+    <div class="container">
+      <div class="slbl" style="justify-content:center;color:var(--gold);">Contáctenos</div>
+      <h2 class="stitle">¿Busca un inmueble en Girardot?</h2>
+      <p class="ssub">Contáctenos y cuéntenos qué necesita. Le ayudamos a encontrar la mejor opción sin costo para el comprador o arrendatario.</p>
+      <div class="cta-btns">
+        <a href="inmuebles.html?municipio=Girardot" class="btn-p">Ver catálogo</a>
+        <a href="https://wa.me/573008229131?text=Hola,%20estoy%20buscando%20un%20inmueble%20en%20Girardot." target="_blank" class="btn-wa">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          Escribir por WhatsApp
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="container">
+      <div class="footg">
+        <div>
+          <div class="flogo">
+            <svg width="36" height="36" viewBox="0 0 44 44" fill="none"><rect width="44" height="44" rx="10" fill="#F5B800"/><path d="M22 8L8 20v16h10v-10h8v10h10V20L22 8z" fill="#1E2A5E"/></svg>
+            <div><div class="flon">Predios Inmobiliarios</div><div class="flos">Real Estate</div></div>
+          </div>
+          <p class="fdesc">Más de 10 años conectando familias e inversionistas con el inmueble ideal en Girardot, Ricaurte, Flandes y la región.</p>
+        </div>
+        <div><div class="fct">Girardot</div><ul class="flinks"><li><a href="inmuebles.html?tab=venta&municipio=Girardot">Venta en Girardot</a></li><li><a href="inmuebles.html?tab=arriendo&municipio=Girardot">Arriendo en Girardot</a></li><li><a href="inmuebles.html?tab=vacacional">Alquiler vacacional</a></li></ul></div>
+        <div><div class="fct">También atendemos</div><ul class="flinks"><li><a href="ricaurte.html">Inmobiliaria en Ricaurte</a></li><li><a href="flandes.html">Inmobiliaria en Flandes</a></li><li><a href="servicios.html">Todos los servicios</a></li></ul></div>
+        <div><div class="fct">Contacto</div><ul class="flinks"><li><a href="tel:+573008229131">+57 300 822 9131</a></li><li>Girardot, Cundinamarca</li><li style="color:rgba(255,255,255,.32);font-size:.77rem;margin-top:7px;">Lun–Vie 8am–6pm · Sáb 9am–1pm</li></ul></div>
+      </div>
+      <div class="fbot"><p>© 2025 <span>Predios Inmobiliarios Real Estate</span> · Todos los derechos reservados.</p></div>
+    </div>
+  </footer>
+
+  <a href="https://wa.me/573008229131?text=Hola,%20estoy%20buscando%20un%20inmueble%20en%20Girardot." target="_blank" class="wa-fab" aria-label="WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+  <script src="main.js"></script>
+</body>
+</html>
