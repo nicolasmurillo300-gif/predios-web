@@ -276,8 +276,7 @@ body{background:var(--light);min-height:100vh;}
       <div class="campo-vacacional">
         <div class="sec-title">Detalles vacacional</div>
         <div class="frow f3">
-          <div class="fgroup"><label>Precio entre semana / noche (COP)</label><div class="peso-wrap"><span>$</span><input id="fc_precionoche" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="280.000"/></div></div>
-          <div class="fgroup"><label>Precio fin de semana (COP)</label><div class="peso-wrap"><span>$</span><input id="fc_preciofin" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="1.400.000"/></div></div>
+          <div class="fgroup"><label>Precio por noche (COP)</label><div class="peso-wrap"><span>$</span><input id="fc_precionoche" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="280.000"/></div></div>
           <div class="fgroup"><label>Valor aseo (COP)</label><div class="peso-wrap"><span>$</span><input id="fc_aseo" type="text" inputmode="numeric" oninput="pesoFmt(this)" placeholder="80.000"/></div></div>
         </div>
         <div class="frow f3">
@@ -591,7 +590,6 @@ function abrirFormulario(item=null){
 
   // vacacional
   pesoSet('fc_precionoche',item?.precio_por_noche);
-  pesoSet('fc_preciofin',item?.precio_fin_semana);
   pesoSet('fc_aseo',item?.valor_aseo);
   document.getElementById('fc_capacidad').value=item?.capacidad??'';
   document.getElementById('fc_camas').value=item?.camas??'';
@@ -751,8 +749,6 @@ async function guardar(ev){
   }else{
     row.precio_por_noche=pesoVal('fc_precionoche');
     row.precio_fmt=cop(row.precio_por_noche);
-    row.precio_fin_semana=pesoVal('fc_preciofin');
-    row.precio_fin_semana_fmt=cop(row.precio_fin_semana);
     row.valor_aseo=pesoVal('fc_aseo');
     row.capacidad=document.getElementById('fc_capacidad').value?+document.getElementById('fc_capacidad').value:null;
     row.camas=document.getElementById('fc_camas').value?+document.getElementById('fc_camas').value:null;

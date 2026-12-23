@@ -326,7 +326,7 @@
           <div onclick="cambiarTab('vacacional',true)" style="background:rgba(217,119,6,.1);border:2px solid rgba(217,119,6,.25);border-radius:14px;padding:18px 14px;cursor:pointer;transition:all .3s;text-align:center;" onmouseover="this.style.borderColor='rgba(217,119,6,.7)'" onmouseout="this.style.borderColor='rgba(217,119,6,.25)'">
             <div style="margin-bottom:8px;line-height:0;"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10.06 10.06 0 0 0-20 0Z"/><path d="M12 12v8a2 2 0 0 0 4 0"/><path d="M12 2v1"/></svg></div>
             <div style="font-weight:800;color:#fff;font-size:1rem;margin-bottom:4px;">Vacacional</div>
-            <div style="font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.4;margin-bottom:10px;">Alquiler por noche o fin de semana</div>
+            <div style="font-size:.76rem;color:rgba(255,255,255,.6);line-height:1.4;margin-bottom:10px;">Alquiler por noche</div>
             <span style="background:#f59e0b;color:#fff;font-size:.72rem;font-weight:700;padding:3px 12px;border-radius:50px;" id="cnt-vacacional">0</span>
           </div>
         </div>
@@ -369,7 +369,7 @@ function mapRow(r){
     lat:r.lat,lng:r.lng,barrio:r.barrio,municipio:r.municipio,departamento:r.departamento,
     desc:r.descripcion,tags:r.tags||[],nuevo:r.nuevo,
     fotos:r.fotos||[],img:(r.fotos&&r.fotos[0])?r.fotos[0]:null,
-    precioPorNoche:r.precio_por_noche,precioFin:r.precio_fin_semana_fmt,
+    precioPorNoche:r.precio_por_noche,
     capacidad:r.capacidad,camas:r.camas,
     conjuntoCerrado:r.conjunto_cerrado,aceptaMascotas:r.acepta_mascotas,
     valorAseo:r.valor_aseo||0,amenidades:r.amenidades||[],
@@ -492,7 +492,6 @@ function renderCard(p,tab){
       </div>
       <div class="vac-prices">
         <div class="vac-price-item"><div class="vac-price-lbl">Por noche</div><div class="vac-price-val">${p.precioFmt}</div></div>
-        <div class="vac-price-item"><div class="vac-price-lbl">Fin de semana</div><div class="vac-price-val">${p.precioFin}</div></div>
         <div class="vac-price-item"><div class="vac-price-lbl">Aseo</div><div class="vac-price-val">${aseoFmt}</div></div>
       </div>
     </div>`;
@@ -550,14 +549,10 @@ function abrirModal(id,tab){
     const aseoFmt="$"+p.valorAseo.toLocaleString('es-CO');
     dExtra=`
       <div class="msec">Precios y tarifas</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:14px">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">
         <div style="background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.18);border-radius:10px;padding:11px;text-align:center">
           <div style="font-size:.6rem;font-weight:700;color:#d97706;text-transform:uppercase;margin-bottom:4px">Por noche</div>
           <div style="font-family:var(--fd);font-size:1.05rem;font-weight:700;color:#92400e">${p.precioFmt}</div>
-        </div>
-        <div style="background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.18);border-radius:10px;padding:11px;text-align:center">
-          <div style="font-size:.6rem;font-weight:700;color:#d97706;text-transform:uppercase;margin-bottom:4px">Fin de semana</div>
-          <div style="font-family:var(--fd);font-size:1.05rem;font-weight:700;color:#92400e">${p.precioFin}</div>
         </div>
         <div style="background:rgba(217,119,6,.08);border:1px solid rgba(217,119,6,.18);border-radius:10px;padding:11px;text-align:center">
           <div style="font-size:.6rem;font-weight:700;color:#d97706;text-transform:uppercase;margin-bottom:4px">Valor aseo</div>
