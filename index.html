@@ -443,8 +443,8 @@
     <div class="container">
       <div class="shdr reveal">
         <div class="slbl">Catálogo</div>
-        <h2 class="stitle">Inmuebles <em>destacados</em></h2>
-        <p class="ssub">Propiedades seleccionadas en Girardot, Ricaurte, Flandes y la región. Actualizadas permanentemente.</p>
+        <h2 class="stitle" id="tit-destacados">Inmuebles <em>destacados</em></h2>
+        <p class="ssub" id="sub-destacados">Propiedades seleccionadas en Girardot, Ricaurte, Flandes y la región. Actualizadas permanentemente.</p>
       </div>
       <div class="pgrid" id="pgrid-destacados">
         <p style="grid-column:1/-1;text-align:center;color:var(--gray);font-size:.9rem;">Cargando inmuebles destacados...</p>
@@ -759,7 +759,15 @@
     async function cargarDestacados(){
       const cont=document.getElementById('pgrid-destacados');
       if(!cont)return;
-      const {data,error}=await sbClient.from('catalogo_inmuebles').select('*').eq('publicado',true).order('fecha_creacion',{ascending:false}).limit(3);
+      // Inmuebles con la etiqueta "Oportunidad"; si no hay ninguno, los 3 más recientes.
+      const catalogo=()=>sbClient.from('catalogo_inmuebles').select('*').eq('publicado',true).order('fecha_creacion',{ascending:false});
+      let {data,error}=await catalogo().eq('modalidad','venta').contains('tags',['Oportunidad']).limit(6);
+      if(!error&&data&&data.length){
+        document.getElementById('tit-destacados').innerHTML='Oportunidades <em>del mes</em>';
+        document.getElementById('sub-destacados').textContent='Inmuebles en venta seleccionados este mes en Girardot, Ricaurte y Flandes.';
+      }else{
+        ({data,error}=await catalogo().limit(3));
+      }
       if(error||!data||!data.length){
         cont.innerHTML='<p style="grid-column:1/-1;text-align:center;color:var(--gray);font-size:.9rem;">Próximamente nuevos inmuebles.</p>';
         return;
@@ -853,5 +861,6 @@
     // CONTACTO WHATSAPP
     function envWA(){const a=document.getElementById('ca').value,m=document.getElementById('cm').value.trim();let msg='Hola, me comunico desde la página web de Predios Inmobiliarios.\n\nInterés: '+a;if(m)msg+='\n\nMensaje: '+m;window.open('https://wa.me/573008229131?text='+encodeURIComponent(msg),'_blank');}
   </script>
+<script src="origen.js"></script>
 </body>
 </html>

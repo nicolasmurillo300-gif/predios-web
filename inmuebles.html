@@ -468,10 +468,17 @@ function fotoRota(img){
   img.outerHTML='<div class="pph"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#8899bb" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Foto próximamente</span></div>';
 }
 
+// Mensaje de WhatsApp con el inmueble exacto y su enlace
+function mensajeWA(p,tab){
+  const accion=tab==="venta"?"en venta":tab==="arriendo"?"en arriendo":"para vacaciones";
+  const lugar=[p.barrio,p.zona].filter(Boolean).join(", ");
+  return encodeURIComponent(`Hola, me interesa este inmueble ${accion}: ${p.tipo}${lugar?" en "+lugar:""}, ${p.precioFmt}.\n${location.origin}/inmuebles.html?id=${p.id}`);
+}
+
 function renderCard(p,tab){
   const bc=tab==="venta"?"bv":tab==="arriendo"?"ba":"bvac";
   const bl=tab==="venta"?"Venta":tab==="arriendo"?"Arriendo":"Vacacional";
-  const waMsg=encodeURIComponent(`Hola, me interesa: ${p.titulo} (${p.precioFmt})`);
+  const waMsg=mensajeWA(p,tab);
   let extra="";
   if(tab==="venta"){extra=`<div class="venta-extra"><div class="venta-row"><div><span class="vi-lbl">Construida</span><span class="vi-val">${p.areaConstruida}m²</span></div><div><span class="vi-lbl">Lote</span><span class="vi-val">${p.areaLote>0?p.areaLote+"m²":"N/A"}</span></div><div><span class="vi-lbl">Admón.</span><span class="vi-val hi">${p.administracion}</span></div><div><span class="vi-lbl">Predial</span><span class="vi-val">${p.predial}</span></div><div><span class="vi-lbl">Antigüedad</span><span class="vi-val">${p.antiguedad}</span></div><div><span class="vi-lbl">Estrato</span><span class="vi-val">${p.estrato}</span></div></div></div>`;}
   if(tab==="vacacional"){
@@ -535,7 +542,7 @@ function abrirModal(id,tab){
   const grid=document.getElementById("mGrid");
   const bc=tab==="venta"?"bv":tab==="arriendo"?"ba":"bvac";
   const bl=tab==="venta"?"Venta":tab==="arriendo"?"Arriendo":"Vacacional";
-  const waMsg=encodeURIComponent(`Hola, me interesa: ${p.titulo} (${p.precioFmt})`);
+  const waMsg=mensajeWA(p,tab);
   let dExtra="";
   if(tab==="venta"){dExtra=`<div class="msec">Información del inmueble</div><div class="mdatos"><div class="mdato"><div class="mdato-l">Área construida</div><div class="mdato-v">${p.areaConstruida} m²</div></div><div class="mdato"><div class="mdato-l">Área del lote</div><div class="mdato-v">${p.areaLote>0?p.areaLote+" m²":"N/A"}</div></div><div class="mdato"><div class="mdato-l">Administración</div><div class="mdato-v" style="color:var(--gold2)">${p.administracion}</div></div><div class="mdato"><div class="mdato-l">Predial anual</div><div class="mdato-v">${p.predial}</div></div><div class="mdato"><div class="mdato-l">Antigüedad</div><div class="mdato-v">${p.antiguedad}</div></div><div class="mdato"><div class="mdato-l">Estrato</div><div class="mdato-v">${p.estrato}</div></div>${p.parqueadero?`<div class="mdato"><div class="mdato-l">Parqueadero</div><div class="mdato-v">${p.parqueaderoCubierto?'Cubierto':'Descubierto'}</div></div>`:""}</div>`;}
   if(tab==="arriendo"){dExtra=`<div class="msec">Información del inmueble</div><div class="mdatos">${p.estrato?`<div class="mdato"><div class="mdato-l">Estrato</div><div class="mdato-v">${p.estrato}</div></div>`:""}${p.piso?`<div class="mdato"><div class="mdato-l">Piso</div><div class="mdato-v">${p.piso}</div></div>`:""}<div class="mdato"><div class="mdato-l">Propiedad horizontal</div><div class="mdato-v">${p.propiedadHorizontal?'Sí':'No'}</div></div><div class="mdato"><div class="mdato-l">Canon incluye admón.</div><div class="mdato-v" style="color:var(--gold2)">${p.canonIncluyeAdmin?'Sí':'No'}</div></div>${p.parqueadero?`<div class="mdato"><div class="mdato-l">Parqueadero</div><div class="mdato-v">${p.parqueaderoCubierto?'Cubierto':'Descubierto'}</div></div>`:""}</div>`;}
@@ -656,5 +663,6 @@ window.addEventListener("DOMContentLoaded",async()=>{
   }
 });
 </script>
+<script src="origen.js"></script>
 </body>
 </html>
