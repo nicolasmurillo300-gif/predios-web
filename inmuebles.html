@@ -472,7 +472,7 @@ function fotoRota(img){
 function mensajeWA(p,tab){
   const accion=tab==="venta"?"en venta":tab==="arriendo"?"en arriendo":"para vacaciones";
   const lugar=[p.barrio,p.zona].filter(Boolean).join(", ");
-  return encodeURIComponent(`Hola, me interesa este inmueble ${accion}: ${p.tipo}${lugar?" en "+lugar:""}, ${p.precioFmt}.\n${location.origin}/inmuebles.html?id=${p.id}`);
+  return encodeURIComponent(`Hola, me interesa este inmueble ${accion}: ${p.tipo}${lugar?" en "+lugar:""}, ${p.precioFmt}${tab==="vacacional"?" por noche":""}.\n${location.origin}/inmuebles.html?id=${p.id}`);
 }
 
 function renderCard(p,tab){
